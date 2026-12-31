@@ -1,0 +1,42 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Python / Django
+api/.venv/
+api/**/__pycache__/
+**/__pycache__/
+*.py[cod]
+api/db.sqlite3
+api/db.sqlite3-journal
+api/db.sqlite3-wal
+api/db.sqlite3-shm
+api/media/
+api/staticfiles/
+.pytest_cache/
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+web/build/
+web/.env*
+!web/.env.example
+web/*.tsbuildinfo
+web/next-env.d.ts
+web/.vercel/
+
+# Logs & tooling
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

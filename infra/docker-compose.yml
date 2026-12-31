@@ -1,0 +1,32 @@
+# Local PostgreSQL + PostGIS for Hasan Malek.
+#
+# Usage (from the repository root):
+#   docker compose -f infra/docker-compose.yml up -d
+# Then run the API with:
+#   DATABASE_URL=postgres://hasan:hasan@127.0.0.1:5433/hasan_malek
+#
+# Port 5433 is used on purpose so it does not conflict with a locally installed
+# PostgreSQL on the default 5432 port. The Django app only needs standard
+# PostgreSQL features (coordinates are Decimal fields), but PostGIS is included
+# for future spatial queries.
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    container_name: hasan-malek-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hasan_malek}
+      POSTGRES_USER: ${POSTGRES_USER:-hasan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hasan}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - hasan_malek_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hasan} -d ${POSTGRES_DB:-hasan_malek}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  hasan_malek_pgdata:

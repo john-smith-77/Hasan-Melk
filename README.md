@@ -1,0 +1,247 @@
+# حسن ملک (Hasan Malek)
+
+پلتفرم خرید، فروش، رهن و اجاره مسکن در تهران با رابط فارسی و راست‌به‌چپ؛ شامل جستجوی پیشرفته روی نقشه، آگهی‌های تأییدشده، پروفایل آژانس‌های دارای پروانه کسب، پنل کاربری و پنل مدیریت بررسی محتوا.
+
+> این مخزن نسخه MVP است. پرداخت آنلاین/قرارداد، چت لحظه‌ای، CRM کامل، اپلیکیشن نیتیو، وام/بیمه و آگهی ویژه پولی خارج از محدوده MVP هستند.
+
+---
+
+## قابلیت‌های MVP
+
+- **جستجو و مرور آگهی‌ها:** فیلتر نوع معامله (`خرید و فروش`، `رهن و اجاره`، `رهن کامل`)، نوع ملک، منطقه/محله، بازه قیمت، متراژ، تعداد خواب، امکانات؛ مرتب‌سازی، نقشه Leaflet با نشانگر قیمت، ذخیره جستجو و اطلاع‌رسانی (مدیریت در داشبورد).
+- **صفحه جزئیات آگهی:** گالری تصاویر، مشخصات کامل، قیمت‌ها به تومان، تاریخ شمسی، موقعیت تقریبی روی نقشه (بدون آدرس دقیق عمومی)، لینک‌های مرتبط و دکمه علاقه‌مندی.
+- **اعتماد و شفافیت:** ورود با OTP موبایل، نشان تأیید آگهی (`شماره تأییدشده`، `پروانه آژانس`، `مدرک مالکیت`)، تأیید پروانه کسب آژانس توسط ادمین، عدم نمایش شماره تماس/آدرس دقیق به‌صورت عمومی، ثبت درخواست تماس/بازدید، گزارش تخلف و انقضای خودکار آگهی‌ها (پیش‌فرض ۴۵ روز).
+- **پنل کاربری:** خلاصه فعالیت، مدیریت آگهی‌ها (پیش‌نویس/ارسال برای بررسی/بستن/تمدید/بایگانی)، فرم ثبت و ویرایش آگهی با انتخاب موقعیت روی نقشه و مدیریت تصاویر، درخواست‌های دریافتی/ارسالی، علاقه‌مندی‌ها، جستجوهای ذخیره‌شده، اطلاعات حساب و ثبت/ویرایش آژانس.
+- **پنل مدیریت:** خلاصه وضعیت صف‌ها و لاگ‌های اخیر، بررسی آگهی‌ها (تأیید/رد با دلیل)، تأیید/رد پروانه آژانس‌ها با مشاهده تصویر پروانه، بررسی گزارش‌های تخلف (بستن، رد یا بایگانی آگهی).
+- **PWA و SEO:** `manifest.webmanifest`، سرویس‌ورکر با صفحه آفلاین، `robots.txt`، `sitemap.xml`، متادیتای Open Graph/Twitter، فونت وزیرمتن محلی.
+
+---
+
+## معماری
+
+```text
+H:\Work\HasanHome\
+├─ api/                     Django 6.1 + DRF (+ drf-spectacular)
+│  ├─ accounts/             کاربر با موبایل، OTP، پروفایل
+│  ├─ locations/            شهر، منطقه، محله (تهران و ۲۲ منطقه)
+│  ├─ agencies/             آژانس، اعضا، پروانه کسب
+│  ├─ listings/             آگهی، تصاویر، علاقه‌مندی، جستجوی ذخیره‌شده، گزارش‌ها، moderation
+│  ├─ leads/                درخواست تماس/بازدید
+│  └─ config/               settings, urls, pagination, exceptions
+├─ web/                     Next.js 16 (App Router) + React 19 + Tailwind CSS 4
+│  └─ src/
+│     ├─ app/               صفحات عمومی، داشبورد، پنل ادمین، Route Handlerهای پروکسی، PWA/SEO
+│     ├─ components/        اجزای UI، نقشه، فرم‌ها، اجزای داشبورد و ادمین
+│     └─ lib/               types، api، proxy، constants، formatters
+├─ infra/docker-compose.yml PostgreSQL/PostGIS اختیاری
+├─ .env.example             نمونه متغیرهای محیطی API و Web
+└─ README.md
+```
+
+- مرورگر تنها با **همین مبدأ (same-origin)** با Next.js کار می‌کند: مسیرهای `/api/v1/*` و `/media/*` توسط Route Handlerهای `web/src/app/api/[...path]/route.ts` و `web/src/app/media/[...path]/route.ts` به Django پروکسی می‌شوند. این کار کوکی‌های نشست و CSRF را first-party نگه می‌دارد و اسلش انتهایی مسیرهای Django را حفظ می‌کند (پروکسی‌های Route Handler به‌جای rewriteهای Next انتخاب شده‌اند تا از حلقه ریدایرکت ۳۰۱ جلوگیری شود).
+- Server Components مستقیماً با `API_INTERNAL_URL` (پیش‌فرض `http://127.0.0.1:8000`) به Django درخواست می‌زنند؛ پروکسی مرورگر از `API_ORIGIN` استفاده می‌کند.
+- احراز هویت API با SessionAuthentication + CSRF است؛ OTP شش‌رقمی با `make_password` ذخیره می‌شود، اعتبار ۱۲۰ ثانیه، فاصله ارسال مجدد ۶۰ ثانیه و حداکثر ۸ درخواست در ساعت برای هر شماره دارد.
+- دیتابیس پیش‌فرض محلی SQLite است (`api/db.sqlite3`). تنظیمات PostgreSQL با `DATABASE_URL` آماده است؛ مختصات جغرافیایی به‌صورت اعشار (۳ رقم اعشار) ذخیره می‌شوند و به PostGIS وابستگی وجود ندارد.
+
+---
+
+## پیش‌نیازها
+
+- Python 3.13 (سازگار با Django 6.1)
+- Node.js 20.9 یا بالاتر و npm
+- (اختیاری) Docker برای اجرای PostgreSQL/PostGIS
+- دسترسی اینترنت برای کاشی‌های نقشه OpenStreetMap (یا کاشی داخلی از طریق `NEXT_PUBLIC_MAP_TILE_URL`)
+
+---
+
+## راه‌اندازی سریع (محیط توسعه)
+
+### ۱) بک‌اند (Django API)
+
+در PowerShell، از ریشه مخزن:
+
+```powershell
+cd api
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver 127.0.0.1:8000 --noreload
+```
+
+- API روی <http://127.0.0.1:8000/api/v1/> در دسترس است.
+- مستندات تعاملی API: <http://127.0.0.1:8000/api/docs/> (اسکیمای OpenAPI: `/api/schema/`).
+- Django Admin: <http://127.0.0.1:8000/admin/> (شماره موبایل `09120000000` / رمز `admin12345`).
+- برای داده‌های دمو اجباری نیست، ولی برای تجربه کامل رابط توصیه می‌شود. `seed_demo` تهران، ۲۲ منطقه، ۹۹ محله، کاربران دمو، ۴ آژانس و ۳۲ آگهی می‌سازد. برای پاک‌سازی و ساخت مجدد: `python manage.py seed_demo --reset`.
+
+### ۲) فرانت‌اند (Next.js)
+
+در ترمینال دیگری از ریشه مخزن:
+
+```powershell
+cd web
+npm install
+npm run dev
+```
+
+سپس <http://localhost:3000> را باز کنید. در حالت توسعه، سرویس‌ورکر PWA ثبت نمی‌شود و برای تست PWA باید `npm run build` و سپس `npx next start -p 3000 -H 127.0.0.1` را اجرا کنید.
+
+### اجرای حالت تولید به‌صورت محلی
+
+```powershell
+# ترمینال ۱ — API
+cd api
+$env:DJANGO_DEBUG = "false"
+# فقط اگر production را روی HTTP محلی و بدون TLS اجرا می‌کنید:
+$env:DJANGO_SECURE_COOKIES = "false"
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000 --noreload
+
+# ترمینال ۲ — Web
+cd web
+npm run build
+npx next start -p 3000 -H 127.0.0.1
+```
+
+> اگر `DJANGO_DEBUG=false` باشد، OTP در پاسخ API برگردانده نمی‌شود و باید `SMS_PROVIDER` را پیکربندی کنید. برای تست محلی بدون پیامک واقعی، `DJANGO_DEBUG=true` را نگه دارید.
+>
+> در `DJANGO_DEBUG=false` کوکی‌های Secure به‌صورت پیش‌فرض فعال‌اند؛ اگر production را روی HTTP محلی اجرا می‌کنید `DJANGO_SECURE_COOKIES=false` قرار دهید (در استقرار واقعی پشت HTTPS آن را `true` نگه دارید).
+
+---
+
+## حساب‌های دمو
+
+در حالت `DJANGO_DEBUG=true` کد OTP در پاسخ `POST /api/v1/auth/otp/request/` با کلید `dev_code` برمی‌گردد و در فرم ورود نمایش داده می‌شود.
+
+| نقش | شماره موبایل | توضیح |
+|---|---|---|
+| مدیر (ادمین) | `09120000000` | دسترسی به `/admin`؛ ورود Django Admin با رمز `admin12345` |
+| مالک | `09121111111` | علی رضایی؛ مدیریت آگهی‌های شخصی |
+| خریدار / مستأجر | `09122222222` | مریم احمدی؛ علاقه‌مندی، درخواست‌ها، جستجوهای ذخیره‌شده |
+| آژانس تأییدشده | `09121234567` | مدیر «املاک آرین» |
+| آژانس وارسی‌شده | `09127654321` | مدیر «مشاور املاک کاخ» |
+| آژانس تأییدشده | `09123334455` | مدیر «املاک شهر آفتاب» |
+| آژانس در انتظار تأیید | `09125556677` | مدیر «املاک پایتخت»؛ برای تست صف تأیید آژانس‌ها |
+
+همچنین خریداران دمو `09123330000` و `09124440000` در داده‌های seed وجود دارند.
+
+---
+
+## متغیرهای محیطی
+
+نمونه کامل در [`.env.example`](./.env.example) قرار دارد. متغیرهای اصلی:
+
+| متغیر | مصرف‌کننده | پیش‌فرض | توضیح |
+|---|---|---|---|
+| `DJANGO_SECRET_KEY` | API | مقدار ناامن توسعه | در تولید مقدار تصادفی طولانی قرار دهید |
+| `DJANGO_DEBUG` | API | `true` | `false` در تولید؛ `dev_code` فقط در `true` |
+| `DJANGO_ALLOWED_HOSTS` | API | `localhost,127.0.0.1,testserver` | فهرست جدا با کاما |
+| `DATABASE_URL` | API | SQLite `api/db.sqlite3` | نمونه PostgreSQL: `postgres://hasan:hasan@127.0.0.1:5433/hasan_malek` |
+| `DJANGO_MEDIA_ROOT` | API | `api/media` | مسیر ذخیره تصاویر آپلودی |
+| `DJANGO_SECURE_COOKIES` | API | `true` وقتی DEBUG=false | برای HTTP محلی `false` |
+| `CORS_ALLOWED_ORIGINS` / `CSRF_TRUSTED_ORIGINS` | API | `http://localhost:3000,http://127.0.0.1:3000` | مبدأهای مجاز فرانت‌اند |
+| `FRONTEND_URL` | API | `http://localhost:3000` | آدرس عمومی فرانت‌اند |
+| `OTP_CODE_TTL_SECONDS` | API | `120` | اعتبار کد |
+| `OTP_RESEND_COOLDOWN_SECONDS` | API | `60` | فاصله ارسال مجدد |
+| `OTP_MAX_PER_HOUR` | API | `8` | سقف درخواست OTP برای هر شماره |
+| `LISTING_EXPIRY_DAYS` | API | `45` | انقضای آگهی |
+| `LISTING_MAX_IMAGES` | API | `15` | حداکثر تصاویر هر آگهی |
+| `SMS_PROVIDER` | API | خالی | `kavenegar` یا `smsir` |
+| `KAVENEGAR_API_KEY` / `KAVENEGAR_SENDER` | API | خالی | تنظیمات کاوه‌نگار |
+| `SMS_IR_API_KEY` / `SMS_IR_LINE_NUMBER` | API | خالی | تنظیمات SMS.ir |
+| `API_ORIGIN` | Web (پروکسی) | `http://127.0.0.1:8000` | مقصد Route Handlerهای `/api/*` و `/media/*` |
+| `API_INTERNAL_URL` | Web (SSR) | `http://127.0.0.1:8000` | مقصد فراخوانی Server Components |
+| `NEXT_PUBLIC_SITE_URL` | Web | `http://localhost:3000` | آدرس عمومی در متادیتا، sitemap و robots |
+| `NEXT_PUBLIC_MAP_TILE_URL` | Web | کاشی OpenStreetMap | منبع کاشی نقشه |
+| `NEXT_PUBLIC_MAP_ATTRIBUTION` | Web | attribution پیش‌فرض | متن اعتبار کاشی |
+
+متغیرهای فرانت‌اند را در `web/.env.local` قرار دهید (Next.js آن را خودکار می‌خواند). متغیرهای Django را در شل، IDE یا process manager تنظیم کنید؛ Django در این پروژه فایل `.env` را خودکار نمی‌خواند.
+
+---
+
+## دیتابیس PostgreSQL / PostGIS (اختیاری)
+
+```powershell
+docker compose -f infra/docker-compose.yml up -d
+cd api
+$env:DATABASE_URL = "postgres://hasan:hasan@127.0.0.1:5433/hasan_malek"
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py seed_demo
+```
+
+- سرویس `db` از ایمیج `postgis/postgis:17-3.5` استفاده می‌کند و روی پورت `5433` میزبان منتشر می‌شود تا با PostgreSQL محلی روی `5432` تداخل نداشته باشد.
+- نام دیتابیس/کاربر/رمز و پورت با `POSTGRES_DB`، `POSTGRES_USER`، `POSTGRES_PASSWORD` و `POSTGRES_PORT` قابل تغییرند.
+- کد فعلی به PostGIS وابسته نیست و مختصات را در فیلدهای `Decimal` نگه می‌دارد.
+
+---
+
+## مرور API (نسخه `v1`)
+
+همه مسیرها زیر `/api/v1/` هستند (برای فراخوانی از مرورگر: همان مبدأ فرانت‌اند، مثل `/api/v1/listings/`).
+
+- **عمومی:** `GET /health/`، `GET /home/`، `GET /locations/`، `GET /listings/` (فیلترها، مرتب‌سازی، صفحه‌بندی)، `GET /listings/<slug>/`، `GET /agencies/`، `GET /agencies/<slug>/`
+- **احراز هویت:** `GET /auth/csrf/`، `POST /auth/otp/request/`، `POST /auth/otp/verify/`، `POST /auth/logout/`، `GET|PATCH /auth/me/`
+- **کاربر واردشده:** `GET /dashboard/summary/`، `GET /favorites/`، `POST /listings/<slug>/favorite/`، `GET|POST /saved-searches/`، `PATCH|DELETE /saved-searches/<id>/`، `GET|POST /leads/`، `PATCH /leads/<id>/`، `GET|POST|PATCH /my-agency/`
+- **مدیریت آگهی:** `POST /listings/`، `GET|PATCH|DELETE /listings/<slug>/`، `POST /listings/<slug>/submit/`، `POST /listings/<slug>/close/`، `POST /listings/<slug>/renew/`، `POST /listings/<slug>/archive/`، `POST /listings/<slug>/images/` (آپلود multipart با فیلد `image`)، `PATCH|DELETE /listings/<slug>/images/<image_id>/` (کاور کردن با `{"is_cover": true}` یا حذف تصویر)
+- **گزارش تخلف:** `POST /listings/<slug>/report/` (کاربر واردشده؛ `reason` و `description` اختیاری)
+- **ادمین (`is_staff`):** `GET /moderation/summary/`، `GET /moderation/listings/`، `POST /moderation/listings/<id>/approve/`، `POST /moderation/listings/<id>/reject/`، `GET /moderation/agencies/`، `POST /moderation/agencies/<id>/approve/`، `POST /moderation/agencies/<id>/reject/`، `GET /moderation/reports/`، `POST /moderation/reports/<id>/resolve/`
+
+نمونه درخواست OTP در حالت توسعه:
+
+```powershell
+$body = @{ phone = "09121111111" } | ConvertTo-Json
+$res = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:3000/api/v1/auth/otp/request/" -ContentType "application/json" -Body $body
+$res.dev_code
+```
+
+یا مستقیم از Django در `http://127.0.0.1:8000/api/v1/...` (مستندات Swagger در `/api/docs/`).
+
+---
+
+## PWA، نقشه و SEO
+
+- **PWA:** مانیفست در `web/src/app/manifest.ts` (`/manifest.webmanifest`) و سرویس‌ورکر در `web/public/sw.js`. سرویس‌ورکر فقط در build تولیدی ثبت می‌شود؛ پوسته، آیکون‌ها، فونت و صفحه `/offline` را پیش‌کش می‌کند، ناوبری‌ها را network-first با fallback آفلاین پاسخ می‌دهد و مسیرهای `/api/*` و `/media/*` را هرگز کش نمی‌کند.
+- **نقشه:** Leaflet + react-leaflet با کاشی OpenStreetMap؛ در صورت نیاز به کاشی داخلی یا سرویس ایرانی، `NEXT_PUBLIC_MAP_TILE_URL` و `NEXT_PUBLIC_MAP_ATTRIBUTION` را تنظیم کنید. موقعیت دقیق آگهی در صفحه عمومی به‌صورت تقریبی (دایره) نمایش داده می‌شود.
+- **SEO:** `robots.ts` مسیرهای `/admin`، `/dashboard`، `/login`، `/offline` و `/api/` را از خزش منع می‌کند؛ `sitemap.ts` صفحات ثابت، آژانس‌های تأییدشده و آگهی‌های فعال را می‌سازد. `NEXT_PUBLIC_SITE_URL` را در تولید روی دامنه نهایی تنظیم کنید.
+
+---
+
+## بررسی کیفیت و تست
+
+```powershell
+# بک‌اند
+cd api
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py test
+
+# فرانت‌اند
+cd web
+npx tsc --noEmit
+npm run lint
+npm run build
+```
+
+- `npm run build` باید همه مسیرهای عمومی، داشبورد و ادمین را بدون خطا بسازد (شامل `/manifest.webmanifest`، `/robots.txt`، `/sitemap.xml`، `/offline`).
+- مسیرهای پروکسی `/api/[...path]` و `/media/[...path]` با تست دود کامل (ورود OTP، CRUD آگهی، آپلود تصویر، علاقه‌مندی، درخواست تماس، جستجوی ذخیره‌شده، تأیید ادمین و دانلود تصویر از `/media/`) بررسی شده‌اند.
+- ESLint ممکن است هشدارهای غیرمسدودکننده (مثل `watch()` در فرم آگهی و وابستگی‌های `useMemo`) گزارش کند؛ خطای Build یا TypeScript نباید وجود داشته باشد.
+
+---
+
+## نکات استقرار تولید
+
+1. `DJANGO_DEBUG=false`، `DJANGO_SECRET_KEY` قوی و `DJANGO_ALLOWED_HOSTS` دامنه واقعی را تنظیم کنید.
+2. پشت HTTPS اجرا کنید و `CORS_ALLOWED_ORIGINS`، `CSRF_TRUSTED_ORIGINS`، `FRONTEND_URL` و `NEXT_PUBLIC_SITE_URL` را با دامنه نهایی هماهنگ کنید.
+3. سرویس پیامک (`SMS_PROVIDER`) را پیکربندی کنید؛ بدون آن در حالت غیر DEBUG، درخواست OTP با خطای ۵۰۳ مواجه می‌شود.
+4. فایل‌های استاتیک Django را جمع‌آوری و فایل‌های `MEDIA_ROOT` را به‌صورت پایدار (دیسک/استوریج آبجکت) نگهداری کنید؛ در تولید معمولاً Nginx مسیر `/media/` را مستقیم سرو می‌کند.
+5. Next.js را با `npm run build` و `next start` (یا پلتفرم مدیریت‌شده) اجرا کنید و `API_ORIGIN`/`API_INTERNAL_URL` را به سرویس Django اشاره دهید.
+6. زمان‌بندی اجرای دوره‌ای برای انقضای آگهی‌ها (منطق انقضا در سرویس‌های `listings` پیاده‌سازی شده است) و پاک‌سازی OTPهای منقضی را در نظر بگیرید.
+
+---
+
+## عیب‌یابی سریع
+
+- **ورود انجام نمی‌شود / خطای CSRF:** مطمئن شوید فرانت‌اند از همان مبدأ `/api/v1` صدا می‌زند و `CSRF_TRUSTED_ORIGINS` شامل آدرس فرانت‌اند است. بعد از ری‌استارت API، کوکی‌های قدیمی را پاک کنید.
+- **حلقه ریدایرکت روی `/api/v1/.../`:** این پروژه از Route Handlerهای پروکسی استفاده می‌کند و `skipTrailingSlashRedirect` در `web/next.config.ts` فعال است؛ تنظیمات rewrite قدیمی را برنگردانید.
+- **نقشه بارگذاری نمی‌شود:** دسترسی به کاشی‌ها را بررسی کنید یا `NEXT_PUBLIC_MAP_TILE_URL` را تغییر دهید. اگر `LocationPicker` در فرم آگهی دیده نمی‌شود، خطاهای کنسول مرورگر را بررسی کنید.
+- **تغییرات کد در حالت production دیده نمی‌شود:** پس از تغییر کد باید `npm run build` را دوباره اجرا و سرور Next را ری‌استارت کنید. سرویس‌ورکر ممکن است نسخه قدیمی پوسته را کش کرده باشد؛ در DevTools → Application → Service Workers آن را Unregister یا `Caches` را پاک کنید.
+- **بازنشانی داده‌های دمو:** `python manage.py seed_demo --reset` (دیتابیس را flush و مدیا را پاک می‌کند).
