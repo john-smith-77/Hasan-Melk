@@ -3,6 +3,7 @@ import {
   Building2,
   Camera,
   Car,
+  CheckCircle2,
   ImageOff,
   Layers,
   MapPin,
@@ -21,7 +22,7 @@ import {
   DEAL_BADGE_LABEL,
   PROPERTY_LABEL,
 } from "@/lib/constants";
-import { formatNumber, formatRelativeTime } from "@/lib/format";
+import { formatNumber, formatRelativeTime, toPersianDigits } from "@/lib/format";
 import { bedroomsLabel, getListingPrice, listingPath, locationLabel } from "@/lib/listings";
 import type { Listing } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -39,11 +40,15 @@ export function ListingCard({
   className,
   priority = false,
   onFavoriteChange,
+  matchScore,
+  matchReasons,
 }: {
   listing: Listing;
   className?: string;
   priority?: boolean;
   onFavoriteChange?: (slug: string, favorited: boolean, count: number) => void;
+  matchScore?: number;
+  matchReasons?: string[];
 }) {
   const price = getListingPrice(listing);
   const isResidential = listing.property_type === "apartment" || listing.property_type === "house";
@@ -183,6 +188,30 @@ export function ListingCard({
             {listing.investment_note && (
               <p className="mt-2 line-clamp-2 text-xs leading-6 text-slate-500">{listing.investment_note}</p>
             )}
+          </div>
+        )}
+
+        {matchReasons && matchReasons.length > 0 && (
+          <div className="mt-3 rounded-xl bg-brand-soft/70 px-3 py-2.5 ring-1 ring-brand/10">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-brand">
+                <Sparkles className="h-3 w-3" />
+                دلیل تطابق با درخواست
+              </span>
+              {typeof matchScore === "number" && (
+                <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-brand ring-1 ring-brand/15">
+                  {toPersianDigits(matchScore)}٪ تطابق
+                </span>
+              )}
+            </div>
+            <ul className="mt-1.5 space-y-1">
+              {matchReasons.slice(0, 3).map((reason) => (
+                <li key={reason} className="flex items-start gap-1.5 text-[11px] leading-5 text-slate-600">
+                  <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" />
+                  <span>{reason}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

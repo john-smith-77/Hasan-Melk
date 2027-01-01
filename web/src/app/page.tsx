@@ -388,6 +388,47 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* ---------------------------------------------------------- AI Assistant */}
+      <section className="container-page pt-10 lg:pt-14">
+        <div className="relative overflow-hidden rounded-3xl border border-brand/15 bg-gradient-to-l from-brand-soft via-white to-cream p-6 shadow-[0_18px_50px_-34px_rgba(16,28,44,0.55)] sm:p-8 lg:p-10">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand/15 blur-3xl" />
+          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand text-white px-3 py-1.5 text-xs font-bold">
+                <Sparkles className="h-3.5 w-3.5" />
+                دستیار هوش مصنوعی حسن ملک
+              </span>
+              <h2 className="mt-4 text-2xl font-black leading-[1.5] text-ink sm:text-3xl">
+                هر ملکی که می‌خواهید، به زبان خودتان بپرسید
+              </h2>
+              <p className="mt-3 text-sm leading-8 text-slate-600">
+                «یک خانه می‌خواهم که در نزدیکی یک مدرسه باشد» یا «آپارتمان سه‌خوابه اجاره‌ای نزدیک مترو تا ۳۰ میلیون»؛
+                دستیار هوش مصنوعی درخواست شما را می‌فهمد، فاصله واقعی تا مدرسه، مترو، بیمارستان و امکانات محله را محاسبه
+                می‌کند و بهترین آگهی‌های فعال را با دلیل تطابق نشان می‌دهد.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold text-slate-600">
+                {["نزدیک مدرسه", "نزدیک مترو", "نزدیک بیمارستان", "سرمایه‌گذاری", "نوساز"].map((item) => (
+                  <span key={item} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 ring-1 ring-slate-200">
+                    <MapPin className="h-3 w-3 text-brand" />
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2.5">
+              <Link href="/assistant" className="btn-primary !px-5 !py-3">
+                <Sparkles className="h-4 w-4" />
+                گفتگو با دستیار هوش مصنوعی
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+              <Link href="/search" className="btn-secondary !px-5 !py-3">
+                جستجوی ملک
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ---------------------------------------------------------- Investment */}
       {(stats.investment_listings || 0) > 0 && (
         <section className="container-page py-10 lg:py-14">

@@ -28,7 +28,7 @@ from leads.models import Lead
 from listings.images import optimize_listing_image
 from listings.models import Favorite, Listing, ListingMedia, ModerationLog, Report, SavedSearch
 from listings.services import listing_submission_errors
-from locations.models import City, District, Neighborhood
+from locations.models import Amenity, City, District, Neighborhood
 
 User = get_user_model()
 SEED_PHOTOS_DIR = settings.BASE_DIR / "seed_assets" / "photos"
@@ -307,6 +307,11 @@ class Command(BaseCommand):
             action="store_true",
             help="Flag curated investment listings on an existing database without resetting it.",
         )
+        parser.add_argument(
+            "--amenities",
+            action="store_true",
+            help="Add schools, metro stations, hospitals and other amenities around every neighborhood for the AI assistant.",
+        )
 
     def handle(self, *args, **options):
         if Listing.objects.exists() or User.objects.exists():
@@ -326,10 +331,17 @@ class Command(BaseCommand):
                     self._seed_investments_incremental()
                 self.stdout.write(self.style.SUCCESS("Investment listings flagged successfully."))
                 return
+            if options["amenities"]:
+                with transaction.atomic():
+                    created = self._seed_amenities()
+                self.stdout.write(
+                    self.style.SUCCESS(f"Neighborhood amenities seeded successfully ({created} new).")
+                )
+                return
             if not options["reset"]:
                 self.stdout.write(
                     self.style.WARNING(
-                        "Database already has data. Use --reset to reseed, --iran to add Iran-wide demo data, --branches to add official branches, or --investments to flag investment listings."
+                        "Database already has data. Use --reset to reseed, --iran to add Iran-wide demo data, --branches to add official branches, --investments to flag investment listings, or --amenities to add neighborhood amenities for the AI assistant."
                     )
                 )
                 return
@@ -379,6 +391,7 @@ class Command(BaseCommand):
         # Other Iranian cities (all province capitals + major cities).
         self._ensure_iran_locations()
         self._load_location_maps()
+        self._seed_amenities()
 
         # Users
         admin = User.objects.create_superuser(
@@ -761,6 +774,7 @@ class Command(BaseCommand):
             raise RuntimeError("شهر تهران در دیتابیس پیدا نشد. ابتدا seed_demo --reset را اجرا کنید.")
         self._ensure_iran_locations()
         self._load_location_maps()
+        self._seed_amenities()
         self.branches = self._create_branches(now)
         for idx, spec in enumerate(self._branch_listing_specs(), start=1):
             if Listing.objects.filter(title=spec["title"]).exists():
@@ -775,6 +789,7 @@ class Command(BaseCommand):
         today = timezone.localdate()
         self._ensure_iran_locations()
         self._load_location_maps()
+        self._seed_amenities()
         self.agencies, self.agency_users = self._create_agencies(now)
         self.branches = self._create_branches(now)
         existing_titles = set(Listing.objects.values_list("title", flat=True))
@@ -783,6 +798,56 @@ class Command(BaseCommand):
                 continue
             self._create_listing(idx, spec, today, now)
             existing_titles.add(spec["title"])
+
+    def _seed_amenities(self):
+        """Create deterministic schools, metro stations and other amenities per neighborhood."""
+        prefixes = {
+            "school": "مدرسه",
+            "university": "دانشگاه",
+            "hospital": "بیمارستان",
+            "metro": "ایستگاه مترو",
+            "park": "بوستان",
+            "supermarket": "سوپرمارکت",
+            "pharmacy": "داروخانه",
+            "mosque": "مسجد",
+            "gym": "باشگاه ورزشی",
+            "bank": "بانک",
+            "mall": "مرکز خرید",
+        }
+        before = Amenity.objects.count()
+        existing = set(
+            Amenity.objects.values_list("city_id", "neighborhood_id", "kind", "name")
+        )
+        batch = []
+        hoods = Neighborhood.objects.select_related("district", "district__city").order_by("id")
+        for hood in hoods:
+            city = hood.district.city
+            base_lat = hood.latitude or hood.district.latitude or city.latitude
+            base_lng = hood.longitude or hood.district.longitude or city.longitude
+            if base_lat is None or base_lng is None:
+                continue
+            for kind, prefix in prefixes.items():
+                name = f"{prefix} {hood.name}"
+                key = (city.id, hood.id, kind, name)
+                if key in existing:
+                    continue
+                # Deterministic per hood/kind so repeated seed runs are stable.
+                rng = random.Random(f"amenity:{hood.slug}:{kind}:v1")
+                lat = round(float(base_lat) + rng.uniform(-0.0075, 0.0075), 6)
+                lng = round(float(base_lng) + rng.uniform(-0.0095, 0.0095), 6)
+                batch.append(
+                    Amenity(
+                        city=city,
+                        neighborhood=hood,
+                        kind=kind,
+                        name=name,
+                        latitude=Decimal(str(lat)),
+                        longitude=Decimal(str(lng)),
+                    )
+                )
+        if batch:
+            Amenity.objects.bulk_create(batch, batch_size=500, ignore_conflicts=True)
+        return Amenity.objects.count() - before
 
     def _seed_investments_incremental(self):
         """Flag existing active listings that are marked as investment opportunities in the specs."""

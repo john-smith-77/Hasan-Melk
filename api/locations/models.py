@@ -52,3 +52,52 @@ class Neighborhood(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.district.name})"
+
+
+class Amenity(models.Model):
+    """A public point of interest used by the AI assistant for proximity search."""
+
+    class Kind(models.TextChoices):
+        SCHOOL = "school", "مدرسه"
+        UNIVERSITY = "university", "دانشگاه"
+        HOSPITAL = "hospital", "بیمارستان و مرکز درمانی"
+        METRO = "metro", "ایستگاه مترو"
+        PARK = "park", "پارک و فضای سبز"
+        SUPERMARKET = "supermarket", "سوپرمارکت"
+        PHARMACY = "pharmacy", "داروخانه"
+        MOSQUE = "mosque", "مسجد"
+        GYM = "gym", "باشگاه ورزشی"
+        BANK = "bank", "بانک"
+        MALL = "mall", "مرکز خرید"
+
+    name = models.CharField("نام", max_length=140)
+    kind = models.CharField("نوع", max_length=20, choices=Kind.choices, db_index=True)
+    city = models.ForeignKey(City, on_delete=models.CASCADE, related_name="amenities")
+    neighborhood = models.ForeignKey(
+        Neighborhood,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="amenities",
+    )
+    latitude = models.DecimalField("عرض جغرافیایی", max_digits=9, decimal_places=6)
+    longitude = models.DecimalField("طول جغرافیایی", max_digits=9, decimal_places=6)
+    is_active = models.BooleanField("فعال", default=True)
+
+    class Meta:
+        verbose_name = "نقطه شاخص محله"
+        verbose_name_plural = "نقاط شاخص محله"
+        ordering = ["kind", "name"]
+        indexes = [
+            models.Index(fields=["city", "kind"]),
+            models.Index(fields=["kind", "is_active"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["city", "neighborhood", "kind", "name"],
+                name="unique_amenity_per_neighborhood",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.get_kind_display()})"

@@ -23,8 +23,9 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS: { href: string; label: string; exact: boolean; className?: string }[] = [
   { href: "/", label: "خانه", exact: true },
   { href: "/search", label: "جستجوی ملک", exact: false },
+  { href: "/assistant", label: "دستیار هوش مصنوعی", exact: false },
   { href: "/investment", label: "سرمایه‌گذاری", exact: false },
-  { href: "/branches", label: "شعب حضوری", exact: false },
+  { href: "/branches", label: "شعب حضوری", exact: false, className: "lg:hidden xl:inline-flex" },
   { href: "/agencies", label: "آژانس‌های املاک", exact: false },
   { href: "/dashboard/listings/new", label: "ثبت آگهی", exact: false },
   { href: "/about", label: "درباره ما", exact: false, className: "lg:hidden xl:inline-flex" },

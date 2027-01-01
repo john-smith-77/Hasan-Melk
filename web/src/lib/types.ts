@@ -210,6 +210,104 @@ export interface HomeData {
   stats: HomeStats;
 }
 
+export interface AssistantChip {
+  key: string;
+  label: string;
+}
+
+export interface AssistantNearbyFilter {
+  kind: string;
+  kind_label: string;
+  max_distance_m: number;
+}
+
+export interface AssistantNearestAmenity {
+  kind: string;
+  kind_label: string;
+  name: string;
+  distance_m: number;
+  distance_label: string;
+  max_distance_m: number;
+}
+
+export interface AssistantFilters {
+  deal_type: DealType | null;
+  property_types: PropertyType[];
+  city_slug: string | null;
+  city_name: string | null;
+  province: string | null;
+  district_slug: string | null;
+  district_name: string | null;
+  district_number: number | null;
+  neighborhood_slug: string | null;
+  neighborhood_name: string | null;
+  min_bedrooms: number | null;
+  min_area: number | null;
+  max_area: number | null;
+  area_target: number | null;
+  min_sale_price: number | null;
+  max_sale_price: number | null;
+  min_deposit: number | null;
+  max_deposit: number | null;
+  min_monthly_rent: number | null;
+  max_monthly_rent: number | null;
+  features: string[];
+  verified: boolean;
+  featured: boolean;
+  investment: boolean;
+  investment_tag: "price" | "growth" | null;
+  renovation: string | null;
+  nearby: string[];
+  nearby_max_distance_m: number | null;
+  sort: string;
+}
+
+export interface AssistantInterpretation {
+  summary: string;
+  filters: AssistantFilters;
+  chips: AssistantChip[];
+  nearby: AssistantNearbyFilter[];
+  sort: string;
+  sort_label: string;
+  notes?: string[];
+}
+
+export interface AssistantListing extends Listing {
+  match_score: number;
+  match_reasons: string[];
+  nearest_amenity: AssistantNearestAmenity | null;
+  nearest_amenities: AssistantNearestAmenity[];
+}
+
+export interface AssistantResponse {
+  query: string;
+  interpretation: AssistantInterpretation;
+  count: number;
+  total: number;
+  limit: number;
+  relaxed: boolean;
+  relaxed_labels: string[];
+  effective_filters: Partial<AssistantFilters>;
+  results: AssistantListing[];
+  search_query: string;
+  engine: "local" | "local+ai" | string;
+  ai_enabled: boolean;
+  suggestions: string[];
+}
+
+export interface AssistantMeta {
+  examples: string[];
+  engine: string;
+  ai_enabled: boolean;
+  amenity_kinds: { value: string; label: string }[];
+  limits: {
+    max_query_length: number;
+    default_limit: number;
+    max_limit: number;
+    default_nearby_distance_m: number;
+  };
+}
+
 export interface AgencyPublic {
   id: number;
   name: string;

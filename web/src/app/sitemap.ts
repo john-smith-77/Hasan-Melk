@@ -20,6 +20,7 @@ function absolute(path: string): string {
 const STATIC_PAGES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/search", priority: 0.9, changeFrequency: "daily" },
+  { path: "/assistant", priority: 0.9, changeFrequency: "weekly" },
   { path: "/investment", priority: 0.85, changeFrequency: "weekly" },
   { path: "/branches", priority: 0.85, changeFrequency: "weekly" },
   { path: "/agencies", priority: 0.8, changeFrequency: "weekly" },

@@ -177,6 +177,27 @@ export const INVESTMENT_TAG_LABEL: Record<InvestmentTag, string> = {
   growth: "پتانسیل رشد قیمت",
 };
 
+export const ASSISTANT_KIND_LABEL: Record<string, string> = {
+  school: "مدرسه",
+  university: "دانشگاه",
+  hospital: "بیمارستان",
+  metro: "مترو",
+  park: "پارک",
+  supermarket: "سوپرمارکت",
+  pharmacy: "داروخانه",
+  mosque: "مسجد",
+  gym: "باشگاه ورزشی",
+  bank: "بانک",
+  mall: "مرکز خرید",
+};
+
+export const ASSISTANT_FALLBACK_EXAMPLES = [
+  "یک خانه می‌خواهم که در نزدیکی یک مدرسه باشد",
+  "آپارتمان سه‌خوابه اجاره‌ای در تهران نزدیک مترو تا ۳۰ میلیون",
+  "خانه ۱۵۰ متری نوساز برای خرید در سعادت‌آباد با پارکینگ",
+  "آپارتمان سرمایه‌گذاری با پتانسیل رشد قیمت زیر ۱۰ میلیارد",
+];
+
 export const VERIFICATION_LEVELS = [
   { value: "phone", label: "شماره تأییدشده" },
   { value: "license", label: "پروانه آژانس تأییدشده" },

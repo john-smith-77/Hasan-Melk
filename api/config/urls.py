@@ -24,6 +24,7 @@ from listings.moderation_views import (
     ModerationSummaryView,
 )
 from listings.views import (
+    AssistantView,
     DashboardSummaryView,
     FavoriteListView,
     HomeView,
@@ -50,6 +51,7 @@ api_v1 = [
     path("health/", health, name="health"),
     path("home/", HomeView.as_view(), name="home"),
     path("investment/", InvestmentOverviewView.as_view(), name="investment-overview"),
+    path("assistant/", AssistantView.as_view(), name="assistant"),
     path("locations/", LocationsView.as_view(), name="locations"),
     path("dashboard/summary/", DashboardSummaryView.as_view(), name="dashboard-summary"),
     # Auth

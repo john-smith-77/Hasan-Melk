@@ -170,3 +170,24 @@ SMS_IR_API_KEY = os.getenv("SMS_IR_API_KEY", "")
 SMS_IR_LINE_NUMBER = os.getenv("SMS_IR_LINE_NUMBER", "")
 
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
+
+# Optional LLM enrichment for the AI search assistant. The rule-based Persian
+# parser and geographic proximity engine always work without any API key; when
+# a key is set, an OpenAI-compatible chat completion endpoint is consulted to
+# fill in filters the rules missed.
+AI_ASSISTANT_API_KEY = (
+    os.getenv("AI_ASSISTANT_API_KEY")
+    or os.getenv("AI_API_KEY")
+    or os.getenv("OPENAI_API_KEY")
+    or ""
+).strip()
+AI_ASSISTANT_BASE_URL = (
+    os.getenv("AI_ASSISTANT_BASE_URL")
+    or os.getenv("AI_BASE_URL")
+    or os.getenv("OPENAI_BASE_URL")
+    or "https://api.openai.com/v1"
+).rstrip("/")
+AI_ASSISTANT_MODEL = (
+    os.getenv("AI_ASSISTANT_MODEL") or os.getenv("AI_MODEL") or "gpt-4o-mini"
+)
+AI_ASSISTANT_TIMEOUT = int(os.getenv("AI_ASSISTANT_TIMEOUT", "12"))

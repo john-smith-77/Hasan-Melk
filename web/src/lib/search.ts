@@ -24,6 +24,8 @@ export interface SearchFilters {
   has_balcony: boolean;
   verified: boolean;
   featured: boolean;
+  investment: boolean;
+  investment_tag: "" | "price" | "growth";
   ordering: string;
 }
 
@@ -48,6 +50,8 @@ export const EMPTY_FILTERS: SearchFilters = {
   has_balcony: false,
   verified: false,
   featured: false,
+  investment: false,
+  investment_tag: "",
   ordering: "",
 };
 
@@ -83,6 +87,10 @@ export function parseFiltersFromParams(params: RawSearchParams): SearchFilters {
   const property = firstParam(params.property_type);
   const ordering = firstParam(params.ordering);
   const bedrooms = firstParam(params.min_bedrooms);
+  const rawInvestment = firstParam(params.investment);
+  const rawInvestmentTag = firstParam(params.investment_tag);
+  const investmentTag: SearchFilters["investment_tag"] =
+    rawInvestmentTag === "price" || rawInvestmentTag === "growth" ? rawInvestmentTag : "";
   const dealType = (DEAL_VALUES as string[]).includes(deal) ? (deal as DealType) : "";
   const propertyType = (PROPERTY_VALUES as string[]).includes(property) ? (property as PropertyType) : "";
 
@@ -125,6 +133,8 @@ export function parseFiltersFromParams(params: RawSearchParams): SearchFilters {
     has_balcony: firstParam(params.has_balcony) === "1",
     verified: firstParam(params.verified) === "1",
     featured: firstParam(params.featured) === "1",
+    investment: rawInvestment === "1" || rawInvestment === "true" || investmentTag !== "",
+    investment_tag: investmentTag,
     ordering: ORDERING_VALUES.includes(ordering) ? ordering : "",
   };
 }
@@ -148,6 +158,8 @@ export function filtersToQuery(filters: SearchFilters, page = 1): string {
     has_balcony: filters.has_balcony ? 1 : null,
     verified: filters.verified ? 1 : null,
     featured: filters.featured ? 1 : null,
+    investment: filters.investment ? 1 : null,
+    investment_tag: filters.investment_tag || null,
     ordering: filters.ordering || null,
     page: page > 1 ? page : null,
   };
@@ -192,6 +204,7 @@ export function countActiveFilters(filters: SearchFilters): number {
   if (filters.has_balcony) count += 1;
   if (filters.verified) count += 1;
   if (filters.featured) count += 1;
+  if (filters.investment) count += 1;
   return count;
 }
 
@@ -236,6 +249,15 @@ export function filterChips(filters: SearchFilters): { key: string; label: strin
   if (filters.has_balcony) chips.push({ key: "has_balcony", label: "بالکن" });
   if (filters.verified) chips.push({ key: "verified", label: "تأییدشده" });
   if (filters.featured) chips.push({ key: "featured", label: "ویژه" });
+  if (filters.investment) {
+    const tagLabel =
+      filters.investment_tag === "price"
+        ? " · قیمت مناسب"
+        : filters.investment_tag === "growth"
+          ? " · پتانسیل رشد قیمت"
+          : "";
+    chips.push({ key: "investment", label: `فرصت سرمایه‌گذاری${tagLabel}` });
+  }
   return chips;
 }
 
@@ -280,6 +302,10 @@ export function clearChip(filters: SearchFilters, key: string): SearchFilters {
       break;
     case "featured":
       next.featured = false;
+      break;
+    case "investment":
+      next.investment = false;
+      next.investment_tag = "";
       break;
     case "city":
       next.city = "";

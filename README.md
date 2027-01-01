@@ -9,6 +9,7 @@
 ## قابلیت‌های MVP
 
 - **شعب حضوری حسن ملک:** صفحه `/branches` فهرست دفتر مرکزی و شعبه‌های رسمی حسن ملک را با نشانی، تلفن، ساعات کاری، خدمات و شمار آگهی‌های مستقیم نشان می‌دهد. حسن ملک از طریق این شعب خودش نیز خانه، زمین، آپارتمان و ملک تجاری می‌فروشد، رهن کامل می‌دهد و اجاره می‌دهد؛ صفحه جزئیات هر شعبه (`/branches/<slug>`) آگهی‌های مستقیم همان شعبه را با فیلتر `agency` نمایش می‌دهد. آژانس‌های همکار تأییدشده همچنان در `/agencies` و جدا از شعب رسمی معرفی می‌شوند.
+- **دستیار هوش مصنوعی:** تب و صفحه جداگانه `/assistant` برای پرسش‌های زبانی که با فیلترهای ساده ممکن نیست؛ مثلاً «یک خانه می‌خواهم که در نزدیکی یک مدرسه باشد». موتور تحلیل فارسی درخواست، نوع معامله و ملک، شهر/منطقه/محله، تعداد خواب، متراژ، بودجه (میلیون/میلیارد/همت)، امکانات، نوساز/بازسازی، تأییدشده، سرمایه‌گذاری و نزدیکی به مدرسه، دانشگاه، بیمارستان، مترو، پارک، سوپرمارکت، داروخانه، مسجد، باشگاه، بانک و مرکز خرید را استخراج می‌کند؛ سپس فاصله واقعی هر آگهی تا نزدیک‌ترین نقطه شاخص همان محله را با فرمول Haversine محاسبه می‌کند، نتایج را بر اساس امتیاز تطابق و نزدیکی مرتب می‌کند و دلیل تطابق هر آگهی را نشان می‌دهد. اگر با فیلترهای دقیق نتیجه‌ای نباشد، دستیار به‌صورت مرحله‌ای شرایط را بازتر می‌کند و با هشدار شفاف پیشنهادهای نزدیک‌تر را نمایش می‌دهد. پاسخ‌ها از `POST /api/v1/assistant/` و اطلاعات نمونه‌ها/امکانات از `GET /api/v1/assistant/` دریافت می‌شود.
 - **تب سرمایه‌گذاری:** صفحه `/investment` فرصت‌های منتخب سرمایه‌گذاری را در سراسر ایران نمایش می‌دهد؛ آگهی‌هایی که کارشناسان حسن ملک به دلیل «قیمت مناسب» نسبت به میانگین منطقه (`investment_price_good`) یا «پتانسیل رشد قیمت در آینده» (`investment_growth_potential`) انتخاب کرده‌اند. هر آگهی سرمایه‌گذاری می‌تواند تحلیل کارشناسی کوتاه (`investment_note`) داشته باشد که در کارت آگهی و صفحه جزئیات نمایش داده می‌شود. این برچسب‌ها فقط توسط ادمین (هنگام تأیید آگهی یا از پنل مدیریت `/admin/listings`) قابل تنظیم‌اند و آگهی‌دهنده عادی نمی‌تواند آن‌ها را تعیین کند. فهرست با فیلترهای دسته (همه / قیمت مناسب / پتانسیل رشد)، شهر، نوع معامله و مرتب‌سازی و با صفحه‌بندی قابل مرور است و خلاصه آمار آن از `GET /api/v1/investment/` دریافت می‌شود.
 - **جستجو و مرور آگهی‌ها:** فیلتر شهر و استان، نوع معامله (`خرید و فروش`، `رهن و اجاره`، `رهن کامل`)، نوع ملک، منطقه/محله، بازه قیمت، متراژ، تعداد خواب، امکانات؛ مرتب‌سازی، نقشه Leaflet با نشانگر قیمت، ذخیره جستجو و اطلاع‌رسانی (مدیریت در داشبورد).
 - **صفحه جزئیات آگهی:** گالری تصاویر، مشخصات کامل، قیمت‌ها به تومان، تاریخ شمسی، موقعیت تقریبی روی نقشه (بدون آدرس دقیق عمومی)، لینک‌های مرتبط و دکمه علاقه‌مندی.
@@ -25,9 +26,9 @@
 H:\Work\HasanHome\
 ├─ api/                     Django 6.1 + DRF (+ drf-spectacular)
 │  ├─ accounts/             کاربر با موبایل، OTP، پروفایل
-│  ├─ locations/            شهر، منطقه، محله (سراسر ایران؛ تهران ۲۲ منطقه و مراکز استان‌ها/شهرهای بزرگ)
+│  ├─ locations/            شهر، منطقه، محله (سراسر ایران؛ تهران ۲۲ منطقه و مراکز استان‌ها/شهرهای بزرگ) و نقاط شاخص محله (مدرسه، مترو، بیمارستان، ...)
 │  ├─ agencies/             آژانس، اعضا، پروانه کسب، شعب حضوری رسمی
-│  ├─ listings/             آگهی، تصاویر، علاقه‌مندی، جستجوی ذخیره‌شده، گزارش‌ها، moderation
+│  ├─ listings/             آگهی، تصاویر، علاقه‌مندی، جستجوی ذخیره‌شده، گزارش‌ها، moderation، دستیار هوش مصنوعی (`assistant*.py`)
 │  ├─ leads/                درخواست تماس/بازدید
 │  └─ config/               settings, urls, pagination, exceptions
 ├─ web/                     Next.js 16 (App Router) + React 19 + Tailwind CSS 4
@@ -76,7 +77,7 @@ python manage.py runserver 127.0.0.1:8000 --noreload
 - مستندات تعاملی API: <http://127.0.0.1:8000/api/docs/> (اسکیمای OpenAPI: `/api/schema/`).
 - Django Admin: <http://127.0.0.1:8000/admin/> (شماره موبایل `09120000000` / رمز `admin12345`).
 - برای داده‌های دمو اجباری نیست، ولی برای تجربه کامل رابط توصیه می‌شود. `seed_demo` تهران (۲۲ منطقه و ۹۹ محله)، ۳۱ مرکز استان و شهرهای بزرگ ایران با مناطق و محله‌های نمونه، کاربران دمو، ۴ شعبه رسمی تهران و ۴ شعبه در مشهد، اصفهان، شیراز و تبریز، آژانس‌های همکار در چند شهر و آگهی‌های نمونه در شهرهای مختلف (شامل آگهی‌های مستقیم شعب در انواع خانه، آپارتمان، زمین، تجاری، فروش، رهن و اجاره و رهن کامل) می‌سازد. برای پاک‌سازی و ساخت مجدد: `python manage.py seed_demo --reset`.
-- برای افزودن همه شهرها، شعب و آگهی‌های غیرتهران به دیتابیس موجود بدون پاک‌کردن داده‌ها: `python manage.py seed_demo --iran` (افزایشی و تکرارپذیر است). گزینه `--branches` نیز فقط شعب رسمی و آگهی‌های مستقیم آن‌ها را اضافه می‌کند و گزینه `--investments` روی دیتابیس موجود، آگهی‌های نمونه منتخب را برای تب سرمایه‌گذاری علامت‌گذاری می‌کند (افزایشی و تکرارپذیر).
+- برای افزودن همه شهرها، شعب و آگهی‌های غیرتهران به دیتابیس موجود بدون پاک‌کردن داده‌ها: `python manage.py seed_demo --iran` (افزایشی و تکرارپذیر است). گزینه `--branches` نیز فقط شعب رسمی و آگهی‌های مستقیم آن‌ها را اضافه می‌کند و گزینه `--investments` روی دیتابیس موجود، آگهی‌های نمونه منتخب را برای تب سرمایه‌گذاری علامت‌گذاری می‌کند و گزینه `--amenities` نقاط شاخص محله (مدرسه، دانشگاه، بیمارستان، مترو، پارک، سوپرمارکت، داروخانه، مسجد، باشگاه، بانک و مرکز خرید) را با مختصات ثابت حول مرکز همه محله‌ها برای دستیار هوش مصنوعی می‌سازد (هر دو افزایشی و تکرارپذیرند؛ `seed_demo` معمولی و `--iran` نیز امکانات را خودکار می‌سازند).
 
 ### ۲) فرانت‌اند (Next.js)
 
@@ -153,6 +154,10 @@ npx next start -p 3000 -H 127.0.0.1
 | `SMS_PROVIDER` | API | خالی | `kavenegar` یا `smsir` |
 | `KAVENEGAR_API_KEY` / `KAVENEGAR_SENDER` | API | خالی | تنظیمات کاوه‌نگار |
 | `SMS_IR_API_KEY` / `SMS_IR_LINE_NUMBER` | API | خالی | تنظیمات SMS.ir |
+| `AI_ASSISTANT_API_KEY` | API | خالی | کلید اختیاری LLM برای تکمیل تحلیل دستیار؛ بدون آن موتور قواعد فارسی کار می‌کند (نام‌های جایگزین: `AI_API_KEY`، `OPENAI_API_KEY`) |
+| `AI_ASSISTANT_BASE_URL` | API | `https://api.openai.com/v1` | آدرس سازگار با OpenAI (نام‌های جایگزین: `AI_BASE_URL`، `OPENAI_BASE_URL`) |
+| `AI_ASSISTANT_MODEL` | API | `gpt-4o-mini` | مدل مورد استفاده در صورت فعال بودن کلید (نام جایگزین: `AI_MODEL`) |
+| `AI_ASSISTANT_TIMEOUT` | API | `12` | مهلت (ثانیه) درخواست به LLM؛ در صورت خطا/تایم‌اوت، تحلیل قواعد محلی پاسخ می‌دهد |
 | `API_ORIGIN` | Web (پروکسی) | `http://127.0.0.1:8000` | مقصد Route Handlerهای `/api/*` و `/media/*` |
 | `API_INTERNAL_URL` | Web (SSR) | `http://127.0.0.1:8000` | مقصد فراخوانی Server Components |
 | `NEXT_PUBLIC_SITE_URL` | Web | `http://localhost:3000` | آدرس عمومی در متادیتا، sitemap و robots |
@@ -183,7 +188,7 @@ $env:DATABASE_URL = "postgres://hasan:hasan@127.0.0.1:5433/hasan_malek"
 
 همه مسیرها زیر `/api/v1/` هستند (برای فراخوانی از مرورگر: همان مبدأ فرانت‌اند، مثل `/api/v1/listings/`).
 
-- **عمومی:** `GET /health/`، `GET /home/` (شامل `top_cities`، `top_districts` و آمار سراسری)، `GET /locations/` (پارامترهای اختیاری `city=<slug>` و `province=<نام استان>`)، `GET /listings/` (فیلترها، مرتب‌سازی، صفحه‌بندی؛ از جمله `city=<slug>`، `province=<نام استان>`، `district`، `neighborhood`، `agency=<slug>`، `investment=true` و `investment_tag=price|growth`)، `GET /investment/` (خلاصه تب سرمایه‌گذاری: مجموع، قیمت مناسب، پتانسیل رشد و تعداد شهرها)، `GET /listings/<slug>/`، `GET /agencies/` (فقط آژانس‌های همکار تأییدشده)، `GET /agencies/<slug>/`، `GET /branches/` و `GET /branches/<slug>/` (فقط شعب رسمی تأییدشده حسن ملک)
+- **عمومی:** `GET /health/`، `GET /home/` (شامل `top_cities`، `top_districts` و آمار سراسری)، `GET /locations/` (پارامترهای اختیاری `city=<slug>` و `province=<نام استان>`)، `GET /listings/` (فیلترها، مرتب‌سازی، صفحه‌بندی؛ از جمله `city=<slug>`، `province=<نام استان>`، `district`، `neighborhood`، `agency=<slug>`، `investment=true` و `investment_tag=price|growth`)، `GET /investment/` (خلاصه تب سرمایه‌گذاری: مجموع، قیمت مناسب، پتانسیل رشد و تعداد شهرها)، `GET /assistant/` (نمونه درخواست‌ها، انواع امکانات، وضعیت LLM و محدودیت‌ها) و `POST /assistant/` (دستیار هوش مصنوعی؛ بدنه `{"query": "یک خانه می‌خواهم که در نزدیکی یک مدرسه باشد", "limit": 12}`؛ پاسخ شامل تفسیر، چیپ‌های فیلتر، نتایج با `match_score`/`match_reasons`/`nearest_amenity`، وضعیت `relaxed` و `search_query` برای ادامه در جستجوی پیشرفته است)، `GET /listings/<slug>/`، `GET /agencies/` (فقط آژانس‌های همکار تأییدشده)، `GET /agencies/<slug>/`، `GET /branches/` و `GET /branches/<slug>/` (فقط شعب رسمی تأییدشده حسن ملک)
 - **احراز هویت:** `GET /auth/csrf/`، `POST /auth/otp/request/`، `POST /auth/otp/verify/`، `POST /auth/logout/`، `GET|PATCH /auth/me/`
 - **کاربر واردشده:** `GET /dashboard/summary/`، `GET /favorites/`، `POST /listings/<slug>/favorite/`، `GET|POST /saved-searches/`، `PATCH|DELETE /saved-searches/<id>/`، `GET|POST /leads/`، `PATCH /leads/<id>/`، `GET|POST|PATCH /my-agency/`
 - **مدیریت آگهی:** `POST /listings/`، `GET|PATCH|DELETE /listings/<slug>/`، `POST /listings/<slug>/submit/`، `POST /listings/<slug>/close/`، `POST /listings/<slug>/renew/`، `POST /listings/<slug>/archive/`، `POST /listings/<slug>/images/` (آپلود multipart با فیلد `image`)، `PATCH|DELETE /listings/<slug>/images/<image_id>/` (کاور کردن با `{"is_cover": true}` یا حذف تصویر)
@@ -200,13 +205,26 @@ $res.dev_code
 
 یا مستقیم از Django در `http://127.0.0.1:8000/api/v1/...` (مستندات Swagger در `/api/docs/`).
 
+نمونه پرسش از دستیار هوش مصنوعی:
+
+```powershell
+$body = @{ query = "یک خانه می‌خواهم که در نزدیکی یک مدرسه باشد"; limit = 12 } | ConvertTo-Json
+$res = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:3000/api/v1/assistant/" -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
+$res.interpretation.summary
+$res.results | Select-Object title, match_score, nearest_amenity, match_reasons
+```
+
+- `interpretation.chips` فیلترهای استخراج‌شده، `interpretation.nearby` امکانات درخواستی و `results[].match_reasons` دلایل تطابق هر آگهی را نشان می‌دهند.
+- اگر فیلترهای دقیق نتیجه‌ای نداشته باشند، `relaxed=true` و `relaxed_labels` مراحل بازترشدن شرایط را توضیح می‌دهند.
+- دستیار بدون هیچ سرویس خارجی کار می‌کند؛ در صورت تنظیم `AI_ASSISTANT_API_KEY` (یا `OPENAI_API_KEY`)، یک LLM سازگار با OpenAI فقط فیلترهای جاافتاده را تکمیل می‌کند و در صورت خطا یا نبود کلید، تحلیل قواعد محلی پاسخ می‌دهد. `search_query` نیز برای ادامه همان جستجو در `/search` قابل استفاده است.
+
 ---
 
 ## PWA، نقشه و SEO
 
 - **PWA:** مانیفست در `web/src/app/manifest.ts` (`/manifest.webmanifest`) و سرویس‌ورکر در `web/public/sw.js`. سرویس‌ورکر فقط در build تولیدی ثبت می‌شود؛ پوسته، آیکون‌ها، فونت و صفحه `/offline` را پیش‌کش می‌کند، ناوبری‌ها را network-first با fallback آفلاین پاسخ می‌دهد و مسیرهای `/api/*` و `/media/*` را هرگز کش نمی‌کند.
 - **نقشه:** Leaflet + react-leaflet با کاشی OpenStreetMap؛ در صورت نیاز به کاشی داخلی یا سرویس ایرانی، `NEXT_PUBLIC_MAP_TILE_URL` و `NEXT_PUBLIC_MAP_ATTRIBUTION` را تنظیم کنید. موقعیت دقیق آگهی در صفحه عمومی به‌صورت تقریبی (دایره) نمایش داده می‌شود.
-- **SEO:** `robots.ts` مسیرهای `/admin`، `/dashboard`، `/login`، `/offline` و `/api/` را از خزش منع می‌کند؛ `sitemap.ts` صفحات ثابت، صفحات جستجوی شهرهای دارای آگهی فعال، شعب رسمی، آژانس‌های تأییدشده و آگهی‌های فعال را می‌سازد. `NEXT_PUBLIC_SITE_URL` را در تولید روی دامنه نهایی تنظیم کنید.
+- **SEO:** `robots.ts` مسیرهای `/admin`، `/dashboard`، `/login`، `/offline` و `/api/` را از خزش منع می‌کند؛ `sitemap.ts` صفحات ثابت (شامل `/assistant` و `/investment`)، صفحات جستجوی شهرهای دارای آگهی فعال، شعب رسمی، آژانس‌های تأییدشده و آگهی‌های فعال را می‌سازد. `NEXT_PUBLIC_SITE_URL` را در تولید روی دامنه نهایی تنظیم کنید.
 
 ---
 
@@ -248,4 +266,4 @@ npm run build
 - **حلقه ریدایرکت روی `/api/v1/.../`:** این پروژه از Route Handlerهای پروکسی استفاده می‌کند و `skipTrailingSlashRedirect` در `web/next.config.ts` فعال است؛ تنظیمات rewrite قدیمی را برنگردانید.
 - **نقشه بارگذاری نمی‌شود:** دسترسی به کاشی‌ها را بررسی کنید یا `NEXT_PUBLIC_MAP_TILE_URL` را تغییر دهید. اگر `LocationPicker` در فرم آگهی دیده نمی‌شود، خطاهای کنسول مرورگر را بررسی کنید.
 - **تغییرات کد در حالت production دیده نمی‌شود:** پس از تغییر کد باید `npm run build` را دوباره اجرا و سرور Next را ری‌استارت کنید. سرویس‌ورکر ممکن است نسخه قدیمی پوسته را کش کرده باشد؛ در DevTools → Application → Service Workers آن را Unregister یا `Caches` را پاک کنید.
-- **بازنشانی داده‌های دمو:** `python manage.py seed_demo --reset` (دیتابیس را flush و مدیا را پاک می‌کند). برای افزودن شهرها و داده‌های سراسر ایران به داده‌های موجود، `python manage.py seed_demo --iran` و برای افزودن فقط شعب رسمی و آگهی‌هایشان، `python manage.py seed_demo --branches` و برای علامت‌گذاری آگهی‌های نمونه سرمایه‌گذاری روی دیتابیس موجود، `python manage.py seed_demo --investments` را اجرا کنید.
+- **بازنشانی داده‌های دمو:** `python manage.py seed_demo --reset` (دیتابیس را flush و مدیا را پاک می‌کند). برای افزودن شهرها و داده‌های سراسر ایران به داده‌های موجود، `python manage.py seed_demo --iran` و برای افزودن فقط شعب رسمی و آگهی‌هایشان، `python manage.py seed_demo --branches` و برای علامت‌گذاری آگهی‌های نمونه سرمایه‌گذاری روی دیتابیس موجود، `python manage.py seed_demo --investments` و برای افزودن نقاط شاخص محله (مدرسه، مترو، بیمارستان و ...) برای دستیار هوش مصنوعی، `python manage.py seed_demo --amenities` را اجرا کنید.

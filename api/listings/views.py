@@ -625,6 +625,44 @@ class InvestmentOverviewView(APIView):
         )
 
 
+class AssistantView(APIView):
+    """Natural-language property search assistant."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        from listings.assistant import assistant_meta
+
+        return Response(assistant_meta())
+
+    def post(self, request):
+        from listings.assistant import DEFAULT_LIMIT, search_listings
+
+        raw_query = request.data.get("query", request.data.get("q", ""))
+        if not isinstance(raw_query, str) or not raw_query.strip():
+            return Response(
+                {"detail": "لطفاً درخواست خود را به فارسی و کامل بنویسید."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            limit = int(request.data.get("limit") or DEFAULT_LIMIT)
+        except (TypeError, ValueError):
+            limit = DEFAULT_LIMIT
+        use_llm = request.data.get("use_llm")
+        if use_llm is not None:
+            use_llm = truthy(use_llm) if not isinstance(use_llm, bool) else use_llm
+        try:
+            payload = search_listings(
+                raw_query,
+                request=request,
+                limit=limit,
+                use_llm=use_llm,
+            )
+        except ValueError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(payload)
+
+
 class DashboardSummaryView(APIView):
     permission_classes = [IsAuthenticated]
 

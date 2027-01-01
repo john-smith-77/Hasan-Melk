@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { RotateCcw, SlidersHorizontal, X } from "lucide-react";
 
-import { BEDROOM_OPTIONS, DEAL_TYPES, PROPERTY_TYPES } from "@/lib/constants";
+import { BEDROOM_OPTIONS, DEAL_TYPES, INVESTMENT_TAG_OPTIONS, PROPERTY_TYPES } from "@/lib/constants";
 import {
   EMPTY_FILTERS,
   type SearchFilters,
@@ -82,6 +82,9 @@ export function FilterDrawer({ open, onClose, filters, cities, onApply }: Filter
       }
       if (key === "property_type" && value === "land") {
         next.minBedrooms = "";
+      }
+      if (key === "investment" && !value) {
+        next.investment_tag = "";
       }
       return next;
     });
@@ -384,6 +387,32 @@ export function FilterDrawer({ open, onClose, filters, cities, onApply }: Filter
                 description="پیشنهادهای منتخب حسن ملک"
               />
             </div>
+          </section>
+
+          <section>
+            <p className="label-base">فرصت سرمایه‌گذاری</p>
+            <ToggleRow
+              checked={draft.investment}
+              onChange={(value) => update("investment", value)}
+              label="فقط فرصت‌های سرمایه‌گذاری"
+              description="آگهی‌های منتخب دارای قیمت مناسب یا پتانسیل رشد قیمت"
+            />
+            {draft.investment && (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {INVESTMENT_TAG_OPTIONS.filter(
+                  (item): item is { value: "price" | "growth"; label: string } => item.value !== "",
+                ).map((item) => (
+                  <FilterChoice
+                    key={item.value}
+                    active={draft.investment_tag === item.value}
+                    onClick={() =>
+                      update("investment_tag", draft.investment_tag === item.value ? "" : item.value)
+                    }
+                    label={item.label}
+                  />
+                ))}
+              </div>
+            )}
           </section>
         </div>
 

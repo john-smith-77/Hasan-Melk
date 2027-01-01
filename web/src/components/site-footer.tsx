@@ -40,6 +40,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/assistant" className="transition hover:text-brand">
+                دستیار هوش مصنوعی
+              </Link>
+            </li>
+            <li>
               <Link href="/investment" className="transition hover:text-brand">
                 فرصت‌های سرمایه‌گذاری
               </Link>
