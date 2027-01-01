@@ -235,7 +235,7 @@ export function SiteHeader() {
           </Link>
 
           {loading ? (
-            <div className="skeleton h-10 w-28 rounded-xl" />
+            <div className="skeleton h-9 w-20 rounded-xl sm:h-10 sm:w-28" />
           ) : user ? (
             <div className="relative" ref={menuRef}>
               <button
@@ -302,10 +302,11 @@ export function SiteHeader() {
           ) : (
             <Link
               href={`/login?next=${encodeURIComponent(pathname === "/login" ? "/dashboard" : pathname)}`}
-              className="btn-secondary whitespace-nowrap !px-4 !py-2.5"
+              className="btn-secondary whitespace-nowrap !px-3 !py-2 !text-xs sm:!px-4 sm:!py-2.5 sm:!text-sm"
             >
               <UserIcon className="h-4 w-4" />
-              ورود | ثبت‌نام
+              <span className="sm:hidden">ورود</span>
+              <span className="hidden sm:inline">ورود | ثبت‌نام</span>
             </Link>
           )}
         </div>
