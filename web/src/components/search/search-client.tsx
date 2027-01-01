@@ -125,7 +125,7 @@ export function SearchClient({
     const chips: { key: string; label: string }[] = [];
     if (district) chips.push({ key: "district", label: district.label });
     if (neighborhood) chips.push({ key: "neighborhood", label: neighborhood.name });
-    if (filters.agency) chips.push({ key: "agency", label: "فیلتر آژانس" });
+    if (filters.agency) chips.push({ key: "agency", label: "فیلتر آژانس یا شعبه" });
     return [...chips, ...filterChips(filters)];
   }, [district, neighborhood, filters]);
 

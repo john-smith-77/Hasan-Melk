@@ -536,7 +536,9 @@ class HomeView(APIView):
 
         stats = {
             "active_listings": public.count(),
-            "verified_agencies": Agency.objects.filter(status=Agency.Status.VERIFIED).count(),
+            "verified_agencies": Agency.objects.filter(
+                status=Agency.Status.VERIFIED, is_own_branch=False
+            ).count(),
             "districts": public.values("district_id").distinct().count(),
             "neighborhoods": public.exclude(neighborhood=None).values("neighborhood_id").distinct().count(),
             "total_leads": Lead.objects.count(),

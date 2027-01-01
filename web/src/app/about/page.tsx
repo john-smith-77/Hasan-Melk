@@ -11,6 +11,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Store,
   Users,
 } from "lucide-react";
 
@@ -19,7 +20,7 @@ import { PageHero } from "@/components/page-hero";
 export const metadata: Metadata = {
   title: "درباره حسن ملک",
   description:
-    "حسن ملک پلتفرم تخصصی خرید، فروش، رهن و اجاره مسکن در تهران است؛ با تمرکز بر آگهی‌های بررسی‌شده، آژانس‌های دارای پروانه و حفظ حریم خصوصی مالکان.",
+    "حسن ملک پلتفرم تخصصی خرید، فروش، رهن و اجاره مسکن در تهران است؛ با شعب حضوری رسمی، آگهی‌های بررسی‌شده، آژانس‌های دارای پروانه و حفظ حریم خصوصی مالکان.",
 };
 
 const VALUES = [
@@ -50,8 +51,8 @@ const VALUES = [
   },
   {
     icon: <Users className="h-5 w-5" />,
-    title: "مالک مستقیم و آژانس",
-    text: "هم مالکان مستقیم و هم آژانس‌های املاک می‌توانند آگهی ثبت کنند؛ انتخاب با شماست.",
+    title: "شعب رسمی، مالک مستقیم و آژانس",
+    text: "علاوه بر شعب حضوری حسن ملک، مالکان مستقیم و آژانس‌های دارای پروانه نیز می‌توانند آگهی ثبت کنند؛ انتخاب با شماست.",
   },
 ];
 
@@ -85,12 +86,16 @@ export default function AboutPage() {
         breadcrumb={[{ label: "درباره ما" }]}
         eyebrow="درباره حسن ملک"
         title="خانه‌ی بعدی‌ات را با خیال راحت پیدا کن"
-        description="حسن ملک یک پلتفرم تخصصی مسکن در تهران است که خرید، فروش، رهن و اجاره را ساده، شفاف و قابل اعتماد می‌کند. ما واسطه معامله نیستیم؛ ابزار و اطلاعات لازم را در اختیار مالکان، آژانس‌ها و متقاضیان ملک قرار می‌دهیم."
+        description="حسن ملک یک پلتفرم تخصصی مسکن در تهران است که خرید، فروش، رهن و اجاره را ساده، شفاف و قابل اعتماد می‌کند. ما علاوه بر معرفی مالکان و آژانس‌های دارای پروانه، از طریق دفتر مرکزی و شعب حضوری رسمی خودمان نیز مستقیم خانه، زمین و ملک تجاری می‌فروشیم، رهن می‌دهیم و اجاره می‌دهیم."
       >
         <div className="flex flex-wrap gap-3">
           <Link href="/search" className="btn-primary">
             <Search className="h-4 w-4" />
             شروع جستجوی ملک
+          </Link>
+          <Link href="/branches" className="btn-secondary">
+            <Store className="h-4 w-4" />
+            شعب حضوری
           </Link>
           <Link href="/dashboard/listings/new" className="btn-secondary">
             ثبت آگهی ملک
@@ -99,7 +104,7 @@ export default function AboutPage() {
       </PageHero>
 
       <section className="container-page py-12 lg:py-16">
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {[
             {
               icon: <HomeIcon className="h-6 w-6" />,
@@ -112,8 +117,13 @@ export default function AboutPage() {
               text: "ثبت رایگان آگهی در چند دقیقه، مدیریت تصاویر و اطلاعات، دریافت درخواست‌های تماس و بازدید در پنل کاربری و تمدید آگهی پس از انقضا.",
             },
             {
+              icon: <Store className="h-6 w-6" />,
+              title: "شعبه‌های حضوری حسن ملک",
+              text: "دفتر مرکزی و شعبه‌های رسمی ما مستقیم خانه، زمین و ملک تجاری می‌فروشند، رهن و اجاره می‌دهند و مشاوره حضوری ارائه می‌کنند.",
+            },
+            {
               icon: <Sparkles className="h-6 w-6" />,
-              title: "برای آژانس‌های املاک",
+              title: "برای آژانس‌های همکار",
               text: "پروفایل اختصاصی آژانس، نمایش نشان پروانه تأییدشده و انتشار آگهی‌ها با مدیریت کامل در پنل کاربری.",
             },
           ].map((item) => (

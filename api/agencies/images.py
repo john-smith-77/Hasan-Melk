@@ -3,7 +3,7 @@ from io import BytesIO
 from django.core.files.base import ContentFile
 from PIL import Image, ImageOps
 
-from .images import ALLOWED_FORMATS, MAX_UPLOAD_BYTES
+from listings.images import ALLOWED_FORMATS, MAX_UPLOAD_BYTES
 
 
 def optimize_agency_image(uploaded_file, max_size=(800, 800)) -> ContentFile:

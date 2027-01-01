@@ -130,11 +130,26 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true", help="Flush the database and media first.")
+        parser.add_argument(
+            "--branches",
+            action="store_true",
+            help="Add official Hasan Malek branches and their listings to an existing database without resetting it.",
+        )
 
     def handle(self, *args, **options):
         if Listing.objects.exists() or User.objects.exists():
+            if options["branches"]:
+                with transaction.atomic():
+                    self._seed_branches_incremental()
+                self.stdout.write(self.style.SUCCESS("Official branches seeded successfully."))
+                self.stdout.write("Branch manager login (OTP): 09120001111")
+                return
             if not options["reset"]:
-                self.stdout.write(self.style.WARNING("Database already has data. Use --reset to reseed."))
+                self.stdout.write(
+                    self.style.WARNING(
+                        "Database already has data. Use --reset to reseed, or --branches to add official branches."
+                    )
+                )
                 return
             call_command("flush", interactive=False, verbosity=0)
             self._clean_media()
@@ -143,6 +158,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Demo data seeded successfully."))
         self.stdout.write("Admin login (OTP): 09120000000 | Django admin password: admin12345")
         self.stdout.write("Owner demo: 09121111111 | Agency demo: 09121234567 | Buyer demo: 09122222222")
+        self.stdout.write("Branch manager: 09120001111")
 
     def _clean_media(self):
         import shutil
@@ -215,7 +231,9 @@ class Command(BaseCommand):
             self.agencies[idx] = agency
             self.agency_users[idx] = user
 
-        for idx, raw in enumerate(self._listing_specs(), start=1):
+        self.branches = self._create_branches(city, now)
+
+        for idx, raw in enumerate([*self._listing_specs(), *self._branch_listing_specs()], start=1):
             self._create_listing(idx, raw, today, now)
 
         self._create_interactions(admin, owner, buyer, buyer2, buyer3, today)
@@ -228,6 +246,403 @@ class Command(BaseCommand):
         from django.utils.text import slugify
 
         return slugify(value, allow_unicode=True)
+
+    # ------------------------------------------------------- official branches
+    def _branch_specs(self):
+        return [
+            dict(
+                slug="central-office",
+                name="دفتر مرکزی حسن ملک",
+                license_number="HM-HQ-001",
+                phone="02191000000",
+                address="تهران، خیابان ولیعصر، بالاتر از پارک ساعی، برج نگین، طبقه ۲",
+                bio=(
+                    "دفتر مرکزی حسن ملک؛ مرجع مستقیم خرید، فروش، رهن و اجاره خانه، زمین و ملک تجاری در تهران. "
+                    "تیم کارشناسی ما از بازدید و ارزیابی ملک تا تنظیم قرارداد و انتقال سند همراه شماست."
+                ),
+                working_hours="شنبه تا پنجشنبه ۹ تا ۲۰، جمعه ۱۰ تا ۱۴",
+                services=[
+                    "خرید و فروش خانه و زمین",
+                    "رهن و اجاره",
+                    "رهن کامل",
+                    "کارشناسی و ارزیابی ملک",
+                    "مشاوره حقوقی و سند",
+                ],
+                latitude=35.7423,
+                longitude=51.4106,
+            ),
+            dict(
+                slug="saadat-abad",
+                name="شعبه سعادت‌آباد حسن ملک",
+                license_number="HM-BR-002",
+                phone="02191000001",
+                address="تهران، سعادت‌آباد، بلوار دریا، نبش کوچه مطهری، پلاک ۴۸",
+                bio=(
+                    "شعبه تخصصی غرب تهران در سعادت‌آباد؛ با تمرکز بر آپارتمان‌های مسکونی، ویلا و زمین‌های محدوده "
+                    "منطقه ۲ و ۲۲. بازدید کارشناسی و قیمت‌گذاری ملک شما در این شعبه انجام می‌شود."
+                ),
+                working_hours="شنبه تا پنجشنبه ۹ تا ۱۹، جمعه ۱۰ تا ۱۴",
+                services=[
+                    "خرید و فروش آپارتمان و ویلا",
+                    "رهن و اجاره",
+                    "رهن کامل",
+                    "خرید و فروش زمین",
+                    "ارزیابی رایگان ملک",
+                ],
+                latitude=35.7710,
+                longitude=51.3720,
+            ),
+            dict(
+                slug="tehranpars",
+                name="شعبه تهرانپارس حسن ملک",
+                license_number="HM-BR-003",
+                phone="02191000002",
+                address="تهران، فلکه دوم تهرانپارس، خیابان جشنواره، پلاک ۱۲",
+                bio=(
+                    "شعبه شرق تهران در قلب تهرانپارس؛ همراه مطمئن برای خرید و فروش خانه، زمین و واحدهای تجاری در "
+                    "مناطق ۴، ۸ و ۱۳. ثبت حضوری آگهی و هماهنگی بازدید در همان روز."
+                ),
+                working_hours="شنبه تا پنجشنبه ۹ تا ۱۹",
+                services=[
+                    "خرید و فروش خانه و زمین",
+                    "رهن و اجاره",
+                    "رهن کامل",
+                    "سرمایه‌گذاری در زمین",
+                    "ثبت حضوری آگهی",
+                ],
+                latitude=35.7335,
+                longitude=51.5362,
+            ),
+            dict(
+                slug="yousef-abad",
+                name="شعبه یوسف‌آباد حسن ملک",
+                license_number="HM-BR-004",
+                phone="02191000003",
+                address="تهران، یوسف‌آباد، خیابان فاطمی، نبش خیابان جویبار، پلاک ۲۲",
+                bio=(
+                    "شعبه مرکز تهران در یوسف‌آباد؛ متخصص آپارتمان‌های مسکونی، دفاتر اداری و مغازه‌های محدوده فاطمی، "
+                    "کشاورز و ولیعصر. مشاوره مستقیم و شفاف برای خرید، رهن و اجاره."
+                ),
+                working_hours="شنبه تا پنجشنبه ۹ تا ۲۰",
+                services=[
+                    "خرید و فروش آپارتمان و اداری",
+                    "رهن و اجاره",
+                    "رهن کامل",
+                    "اجاره مغازه و دفتر کار",
+                    "مشاوره سرمایه‌گذاری",
+                ],
+                latitude=35.7178,
+                longitude=51.4055,
+            ),
+        ]
+
+    def _branch_owner(self):
+        user, created = User.objects.get_or_create(
+            phone="09120001111", defaults={"full_name": "حسن ملک"}
+        )
+        if not created and not user.full_name:
+            user.full_name = "حسن ملک"
+            user.save(update_fields=["full_name"])
+        return user
+
+    def _create_branches(self, city, now):
+        owner = self._branch_owner()
+        branches: dict[str, Agency] = {}
+        for position, spec in enumerate(self._branch_specs(), start=1):
+            defaults = {
+                "owner": owner,
+                "name": spec["name"],
+                "license_number": spec["license_number"],
+                "city": city,
+                "phone": spec["phone"],
+                "address": spec["address"],
+                "bio": spec["bio"],
+                "status": Agency.Status.VERIFIED,
+                "verified_at": now - td(days=60 - position * 7),
+                "is_own_branch": True,
+                "working_hours": spec["working_hours"],
+                "services": spec["services"],
+                "latitude": Decimal(str(spec["latitude"])),
+                "longitude": Decimal(str(spec["longitude"])),
+            }
+            agency, _ = Agency.objects.update_or_create(slug=spec["slug"], defaults=defaults)
+            AgencyMember.objects.get_or_create(
+                agency=agency, user=owner, defaults={"role": AgencyMember.Role.OWNER}
+            )
+            branches[spec["slug"]] = agency
+        return branches
+
+    def _seed_branches_incremental(self):
+        self.photo_cache = {}
+        self.rng = random.Random(1404)
+        now = timezone.now()
+        today = timezone.localdate()
+        city = City.objects.filter(slug="tehran").first()
+        if city is None:
+            raise RuntimeError("شهر تهران در دیتابیس پیدا نشد. ابتدا seed_demo --reset را اجرا کنید.")
+        self.districts = {item.number: item for item in District.objects.filter(city=city)}
+        self.neighborhoods = {
+            (hood.district.number, hood.name): hood
+            for hood in Neighborhood.objects.filter(district__city=city).select_related("district")
+        }
+        self.branches = self._create_branches(city, now)
+        for idx, spec in enumerate(self._branch_listing_specs(), start=1):
+            if Listing.objects.filter(title=spec["title"]).exists():
+                continue
+            self._create_listing(idx, spec, today, now)
+
+    def _branch_listing_specs(self):
+        A = Listing.Status.ACTIVE
+        SALE = Listing.DealType.SALE
+        RENT = Listing.DealType.RENT
+        FULL = Listing.DealType.FULL_MORTGAGE
+        return [
+            # --- دفتر مرکزی: خانه، آپارتمان و اجاره
+            dict(
+                title="خانه دوبلکس ۲۸۰ متری با حیاط در الهیه",
+                deal=SALE,
+                ptype="house",
+                district=1,
+                hood="الهیه",
+                area=280,
+                land_area=420,
+                bedrooms=4,
+                year=1401,
+                sale=82_000_000_000,
+                branch="central-office",
+                photos=[2, 18, 10],
+                flags=(True, True, True, True),
+                verify="document",
+                featured=True,
+                status=A,
+                views=648,
+                days_ago=1,
+                document="single_page",
+                amenities=["حیاط اختصاصی", "استخر", "پارکینگ", "آلاچیق", "تأسیسات مستقل"],
+                extra="معامله مستقیم با حسن ملک؛ بازدید حضوری و کارشناسی سند در دفتر مرکزی انجام می‌شود.",
+            ),
+            dict(
+                title="آپارتمان ۱۷۵ متری نوساز در جردن",
+                deal=SALE,
+                ptype="apartment",
+                district=3,
+                hood="جردن",
+                area=175,
+                bedrooms=3,
+                floor=6,
+                total=10,
+                year=1403,
+                sale=31_500_000_000,
+                branch="central-office",
+                photos=[5, 20, 17],
+                flags=(True, True, True, True),
+                verify="document",
+                status=A,
+                views=512,
+                days_ago=2,
+                amenities=["لابی", "استخر", "سالن ورزش", "پارکینگ", "تأسیسات مستقل"],
+                extra="کلید نخورده و آماده تحویل؛ دفتر مرکزی حسن ملک مسئول هماهنگی بازدید و قرارداد است.",
+            ),
+            dict(
+                title="اجاره آپارتمان ۱۴۰ متری سه‌خوابه در جردن",
+                deal=RENT,
+                ptype="apartment",
+                district=3,
+                hood="جردن",
+                area=140,
+                bedrooms=3,
+                floor=4,
+                total=8,
+                year=1399,
+                deposit=2_500_000_000,
+                monthly=70_000_000,
+                branch="central-office",
+                photos=[5, 19, 17],
+                flags=(True, True, True, True),
+                verify="license",
+                status=A,
+                views=436,
+                days_ago=2,
+                amenities=["لابی", "دوربین مداربسته", "کمد دیواری", "پکیج"],
+                extra="بازسازی‌شده و آماده سکونت؛ قرارداد مستقیم با دفتر مرکزی حسن ملک منعقد می‌شود.",
+            ),
+            # --- شعبه سعادت‌آباد: زمین، آپارتمان و اجاره ویلا
+            dict(
+                title="زمین ۱۲۰۰ متری با کاربری ویلایی در شهرک گلستان",
+                deal=SALE,
+                ptype="land",
+                district=22,
+                hood="شهرک گلستان",
+                area=1200,
+                land_area=1200,
+                sale=36_000_000_000,
+                branch="saadat-abad",
+                photos=[15],
+                flags=(False, False, False, False),
+                verify="document",
+                status=A,
+                views=389,
+                days_ago=3,
+                document="single_page",
+                amenities=["سند تک‌برگ", "کاربری ویلایی", "دسترسی از دو خیابان", "مجوز ساخت"],
+                extra="موقعیت عالی برای ساخت ویلای شخصی؛ پرونده و سند در شعبه سعادت‌آباد قابل بررسی است.",
+            ),
+            dict(
+                title="آپارتمان ۱۶۰ متری نوساز در سعادت‌آباد",
+                deal=SALE,
+                ptype="apartment",
+                district=2,
+                hood="سعادت‌آباد",
+                area=160,
+                bedrooms=3,
+                floor=5,
+                total=8,
+                year=1403,
+                sale=26_500_000_000,
+                branch="saadat-abad",
+                photos=[3, 19, 4],
+                flags=(True, True, True, True),
+                verify="document",
+                featured=True,
+                status=A,
+                views=577,
+                days_ago=1,
+                amenities=["لابی", "روفت گاردن", "درب ضد سرقت", "کمد دیواری", "پارکینگ"],
+                extra="تحویل فوری با سند تک‌برگ؛ بازدید و مذاکره مستقیم در شعبه سعادت‌آباد حسن ملک.",
+            ),
+            dict(
+                title="اجاره خانه ۲۲۰ متری با حیاط در شهرک غرب",
+                deal=RENT,
+                ptype="house",
+                district=2,
+                hood="شهرک غرب",
+                area=220,
+                land_area=300,
+                bedrooms=4,
+                year=1398,
+                deposit=3_000_000_000,
+                monthly=95_000_000,
+                branch="saadat-abad",
+                photos=[12, 5],
+                flags=(True, False, True, True),
+                verify="license",
+                status=A,
+                views=341,
+                days_ago=3,
+                amenities=["حیاط اختصاصی", "پارکینگ", "انباری", "آلاچیق"],
+                extra="حیاط سبز و پارکینگ دو خودرو؛ مناسب خانواده‌های ساکن غرب تهران.",
+            ),
+            # --- شعبه تهرانپارس: زمین و رهن کامل
+            dict(
+                title="زمین ۵۰۰ متری با مجوز ساخت در حکیمیه",
+                deal=SALE,
+                ptype="land",
+                district=4,
+                hood="حکیمیه",
+                area=500,
+                land_area=500,
+                sale=18_000_000_000,
+                branch="tehranpars",
+                photos=[15],
+                flags=(False, False, False, False),
+                verify="document",
+                featured=True,
+                status=A,
+                views=452,
+                days_ago=4,
+                document="single_page",
+                amenities=["سند تک‌برگ", "مجوز ساخت ویلایی", "بر اصلی", "آب و برق"],
+                extra="فرصت مناسب برای ساخت یا سرمایه‌گذاری در شرق تهران؛ مدارک در شعبه تهرانپارس حسن ملک.",
+            ),
+            dict(
+                title="رهن کامل آپارتمان ۹۰ متری در تهرانپارس",
+                deal=FULL,
+                ptype="apartment",
+                district=4,
+                hood="تهرانپارس",
+                area=90,
+                bedrooms=2,
+                floor=3,
+                total=5,
+                year=1397,
+                deposit=1_800_000_000,
+                branch="tehranpars",
+                photos=[9, 3],
+                flags=(True, False, True, False),
+                verify="license",
+                status=A,
+                views=287,
+                days_ago=4,
+                amenities=["کمد دیواری", "پکیج", "پارکینگ", "انباری"],
+                extra="رهن کامل بدون اجاره ماهانه؛ بازدید حضوری با هماهنگی شعبه تهرانپارس.",
+            ),
+            # --- شعبه یوسف‌آباد: رهن کامل، مغازه و آپارتمان
+            dict(
+                title="رهن کامل آپارتمان ۱۱۰ متری در فاطمی",
+                deal=FULL,
+                ptype="apartment",
+                district=6,
+                hood="فاطمی",
+                area=110,
+                bedrooms=3,
+                floor=2,
+                total=6,
+                year=1396,
+                deposit=4_200_000_000,
+                branch="yousef-abad",
+                photos=[4, 19],
+                flags=(True, True, True, False),
+                verify="document",
+                status=A,
+                views=365,
+                days_ago=2,
+                amenities=["لابی", "آسانسور", "انباری", "پکیج"],
+                extra="واحد سه‌خوابه با نقشه مناسب و دسترسی عالی به مترو؛ قرارداد مستقیم با شعبه یوسف‌آباد.",
+            ),
+            dict(
+                title="اجاره مغازه ۵۵ متری بر اصلی در کشاورز",
+                deal=RENT,
+                ptype="commercial",
+                district=6,
+                hood="کشاورز",
+                area=55,
+                deposit=1_200_000_000,
+                monthly=60_000_000,
+                branch="yousef-abad",
+                photos=[13, 14],
+                flags=(False, False, True, False),
+                verify="license",
+                status=A,
+                views=298,
+                days_ago=5,
+                document="single_page",
+                amenities=["بر اصلی", "ویترین شیشه‌ای", "سرویس بهداشتی"],
+                extra="موقعیت تجاری مناسب برای کافه، دفتر خدمات یا فروشگاه؛ بازدید از طریق شعبه یوسف‌آباد.",
+            ),
+            dict(
+                title="آپارتمان ۹۸ متری بازسازی‌شده در یوسف‌آباد",
+                deal=SALE,
+                ptype="apartment",
+                district=6,
+                hood="یوسف‌آباد",
+                area=98,
+                bedrooms=2,
+                floor=2,
+                total=5,
+                year=1390,
+                sale=11_900_000_000,
+                branch="yousef-abad",
+                photos=[9, 19],
+                flags=(True, True, True, False),
+                verify="document",
+                status=A,
+                views=322,
+                days_ago=3,
+                renovation="renovated",
+                amenities=["درب ضد سرقت", "کمد دیواری", "پکیج", "پارکینگ"],
+                extra="بازسازی کامل در سال گذشته؛ فروش مستقیم توسط شعبه یوسف‌آباد حسن ملک.",
+            ),
+        ]
 
     # -------------------------------------------------------------- listings
     def _listing_specs(self):
@@ -437,7 +852,11 @@ class Command(BaseCommand):
     def _create_listing(self, idx, spec, today, now):
         district = self.districts[spec["district"]]
         neighborhood = self.neighborhoods[(spec["district"], spec["hood"])]
-        agency = self.agencies.get(spec.get("agency")) if spec.get("agency") else None
+        agency = None
+        if spec.get("branch"):
+            agency = self.branches[spec["branch"]]
+        elif spec.get("agency"):
+            agency = self.agencies.get(spec["agency"])
         owner = agency.owner if agency else User.objects.get(phone="09121111111")
         status = spec.get("status", Listing.Status.ACTIVE)
         flags = spec.get("flags", (False, False, False, False))

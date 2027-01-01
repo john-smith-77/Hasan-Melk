@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { serverApiOrNull } from "@/lib/api";
-import type { AgencyPublic, Listing, Paginated } from "@/lib/types";
+import type { AgencyPublic, BranchPublic, Listing, Paginated } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +20,7 @@ function absolute(path: string): string {
 const STATIC_PAGES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/search", priority: 0.9, changeFrequency: "daily" },
+  { path: "/branches", priority: 0.85, changeFrequency: "weekly" },
   { path: "/agencies", priority: 0.8, changeFrequency: "weekly" },
   { path: "/about", priority: 0.4, changeFrequency: "monthly" },
   { path: "/faq", priority: 0.4, changeFrequency: "monthly" },
@@ -57,7 +58,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!data.next || page >= data.total_pages) break;
   }
 
-  // Verified agencies.
+  // Official Hasan Malek branches.
+  const branches = await serverApiOrNull<BranchPublic[]>("/branches/");
+  if (branches) {
+    for (const branch of branches) {
+      entries.push({
+        url: absolute(`/branches/${encodeURIComponent(branch.slug)}`),
+        lastModified: safeDate(branch.verified_at || branch.created_at),
+        changeFrequency: "weekly",
+        priority: 0.75,
+      });
+    }
+  }
+
+  // Verified partner agencies.
   const agencies = await serverApiOrNull<AgencyPublic[]>("/agencies/");
   if (agencies) {
     for (const agency of agencies) {

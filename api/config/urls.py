@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.routers import DefaultRouter
 
 from accounts.views import CSRFView, LogoutView, MeView, OTPRequestView, OTPVerifyView
-from agencies.views import AgencyViewSet, MyAgencyView
+from agencies.views import AgencyViewSet, BranchViewSet, MyAgencyView
 from leads.views import LeadDetailView, LeadListCreateView
 from listings.moderation_views import (
     ModerationAgencyApproveView,
@@ -34,6 +34,7 @@ from locations.views import LocationsView
 router = DefaultRouter()
 router.register("listings", ListingViewSet, basename="listing")
 router.register("agencies", AgencyViewSet, basename="agency")
+router.register("branches", BranchViewSet, basename="branch")
 router.register("saved-searches", SavedSearchViewSet, basename="saved-search")
 
 

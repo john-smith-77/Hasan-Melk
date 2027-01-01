@@ -8,7 +8,12 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Agency, AgencyMember
-from .serializers import AgencyMeSerializer, AgencyPublicSerializer, AgencyWriteSerializer
+from .serializers import (
+    AgencyMeSerializer,
+    AgencyPublicSerializer,
+    AgencyWriteSerializer,
+    BranchPublicSerializer,
+)
 
 
 def annotated_agencies():
@@ -27,7 +32,25 @@ class AgencyViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = None
 
     def get_queryset(self):
-        return annotated_agencies().filter(status=Agency.Status.VERIFIED)
+        return annotated_agencies().filter(
+            status=Agency.Status.VERIFIED, is_own_branch=False
+        )
+
+
+class BranchViewSet(viewsets.ReadOnlyModelViewSet):
+    """Public official branches owned and operated by Hasan Malek."""
+
+    serializer_class = BranchPublicSerializer
+    permission_classes = [AllowAny]
+    lookup_field = "slug"
+    pagination_class = None
+
+    def get_queryset(self):
+        return (
+            annotated_agencies()
+            .filter(status=Agency.Status.VERIFIED, is_own_branch=True)
+            .order_by("id")
+        )
 
 
 class MyAgencyView(APIView):

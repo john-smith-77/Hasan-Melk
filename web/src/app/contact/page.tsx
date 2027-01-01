@@ -10,6 +10,7 @@ import {
   MessageSquareText,
   PhoneCall,
   ShieldAlert,
+  Store,
 } from "lucide-react";
 
 import { PageHero } from "@/components/page-hero";
@@ -130,6 +131,16 @@ export default function ContactPage() {
                 </span>
               </Link>
               <Link
+                href="/branches"
+                className="group flex items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-brand/30 hover:bg-brand-soft/40"
+              >
+                <Store className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+                <span>
+                  <span className="block text-sm font-bold text-ink">شعب حضوری</span>
+                  <span className="mt-1 block text-xs leading-6 text-slate-500">دفتر مرکزی و نمایندگی‌های رسمی</span>
+                </span>
+              </Link>
+              <Link
                 href="/privacy"
                 className="group flex items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-brand/30 hover:bg-brand-soft/40"
               >
@@ -144,13 +155,18 @@ export default function ContactPage() {
         </div>
 
         <div className="mt-8 rounded-2xl border border-slate-200 bg-cream/70 p-6 text-sm leading-8 text-slate-600 sm:p-7">
-          <h2 className="text-base font-black text-ink">نشانی دفتر</h2>
+          <h2 className="text-base font-black text-ink">دفتر مرکزی و شعب حضوری</h2>
           <p className="mt-2">
-            تهران، خیابان ولیعصر، بالاتر از میدان ونک، کوچه شهید خرسند، پلاک ۱۲، طبقه سوم، واحد ۷
+            تهران، خیابان ولیعصر، بالاتر از پارک ساعی، برج نگین، طبقه ۲
           </p>
           <p className="mt-2 text-xs leading-7 text-slate-500">
-            توجه: دفتر حسن ملک محل مراجعه حضوری برای بازدید ملک نیست. تمام بازدیدها باید با هماهنگی آگهی‌دهنده و در
-            محل ملک انجام شود. حسن ملک واسطه معامله نیست و وجهی از خریداران یا مستأجران دریافت نمی‌کند.
+            نشانی، تلفن، ساعات کاری و خدمات دفتر مرکزی و شعبه‌های رسمی حسن ملک در صفحه{" "}
+            <Link href="/branches" className="font-bold text-brand hover:underline">
+              شعب حضوری
+            </Link>{" "}
+            آمده است. حسن ملک از طریق این شعب به‌صورت مستقیم خانه، زمین و ملک تجاری می‌فروشد، رهن و اجاره می‌دهد و
+            بازدید ملک با هماهنگی شعبه یا آگهی‌دهنده مربوطه انجام می‌شود. در آگهی‌های مالکان و آژانس‌های همکار، حسن
+            ملک واسطه معامله نیست و وجهی از خریداران یا مستأجران دریافت نمی‌کند.
           </p>
         </div>
       </div>

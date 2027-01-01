@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { href: "/", label: "خانه", exact: true },
   { href: "/search", label: "جستجوی ملک", exact: false },
+  { href: "/branches", label: "شعب حضوری", exact: false },
   { href: "/agencies", label: "آژانس‌های املاک", exact: false },
   { href: "/dashboard/listings/new", label: "ثبت آگهی", exact: false },
   { href: "/about", label: "درباره ما", exact: false },
@@ -98,13 +99,13 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative rounded-lg px-3.5 py-2 text-sm font-semibold transition",
+                  "relative rounded-lg px-2.5 py-2 text-[13px] font-semibold transition xl:px-3.5 xl:text-sm",
                   active ? "text-brand" : "text-slate-600 hover:bg-slate-50 hover:text-ink",
                 )}
               >
                 {item.label}
                 {active && (
-                  <span className="absolute inset-x-3.5 -bottom-[21px] h-0.5 rounded-full bg-brand lg:-bottom-[25px]" />
+                  <span className="absolute inset-x-2.5 -bottom-[21px] h-0.5 rounded-full bg-brand xl:inset-x-3.5 lg:-bottom-[25px]" />
                 )}
               </Link>
             );

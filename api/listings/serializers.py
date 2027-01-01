@@ -76,11 +76,12 @@ class MiniNeighborhoodSerializer(serializers.ModelSerializer):
 
 class MiniAgencySerializer(serializers.ModelSerializer):
     is_verified = serializers.BooleanField(read_only=True)
+    is_own_branch = serializers.BooleanField(read_only=True)
     logo_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Agency
-        fields = ["id", "name", "slug", "phone", "is_verified", "logo_url"]
+        fields = ["id", "name", "slug", "phone", "is_verified", "is_own_branch", "logo_url"]
 
     def get_logo_url(self, obj):
         return file_url(self.context.get("request"), obj.logo)

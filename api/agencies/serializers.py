@@ -29,6 +29,11 @@ class AgencyPublicSerializer(serializers.ModelSerializer):
             "logo_url",
             "license_number",
             "is_verified",
+            "is_own_branch",
+            "working_hours",
+            "services",
+            "latitude",
+            "longitude",
             "active_listings_count",
             "verified_at",
             "created_at",
@@ -41,6 +46,12 @@ class AgencyPublicSerializer(serializers.ModelSerializer):
             return obj.logo.url
         except ValueError:
             return None
+
+
+class BranchPublicSerializer(AgencyPublicSerializer):
+    class Meta(AgencyPublicSerializer.Meta):
+        model = Agency
+        fields = AgencyPublicSerializer.Meta.fields
 
 
 class AgencyMeSerializer(AgencyPublicSerializer):

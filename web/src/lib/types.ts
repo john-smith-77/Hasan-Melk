@@ -60,6 +60,7 @@ export interface MiniAgency {
   slug: string;
   phone: string;
   is_verified: boolean;
+  is_own_branch: boolean;
   logo_url: string | null;
 }
 
@@ -193,6 +194,33 @@ export interface AgencyPublic {
   logo_url: string | null;
   license_number: string;
   is_verified: boolean;
+  is_own_branch: boolean;
+  working_hours: string;
+  services: string[];
+  latitude: string | null;
+  longitude: string | null;
+  active_listings_count: number;
+  verified_at: string | null;
+  created_at: string;
+}
+
+export interface BranchPublic {
+  id: number;
+  name: string;
+  slug: string;
+  city_name: string;
+  city_slug: string;
+  phone: string;
+  address: string;
+  bio: string;
+  logo_url: string | null;
+  license_number: string;
+  is_verified: boolean;
+  is_own_branch: boolean;
+  working_hours: string;
+  services: string[];
+  latitude: string | null;
+  longitude: string | null;
   active_listings_count: number;
   verified_at: string | null;
   created_at: string;

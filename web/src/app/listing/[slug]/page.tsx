@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import {
   ArrowRight,
   ArrowUpDown,
+  BadgeCheck,
   Bath,
   BedDouble,
   Building2,
@@ -97,6 +98,11 @@ export default async function ListingDetailPage({
   const price = getListingPrice(listing);
   const isResidential = listing.property_type === "apartment" || listing.property_type === "house";
   const districtLabel = `منطقه ${formatNumber(listing.district.number)} - ${listing.district.name}`;
+  const agencyHref = listing.agency
+    ? listing.agency.is_own_branch
+      ? `/branches/${encodeURIComponent(listing.agency.slug)}`
+      : `/agencies/${encodeURIComponent(listing.agency.slug)}`
+    : null;
 
   // Similar listings: same deal type and district first, then same deal type across Tehran.
   const [districtResult, fallbackResult] = await Promise.all([
@@ -399,8 +405,9 @@ export default async function ListingDetailPage({
               <h2 className="text-base font-black text-ink">توضیحات آگهی</h2>
               <p className="mt-4 whitespace-pre-line text-sm leading-8 text-slate-700">{listing.description}</p>
               <p className="mt-5 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-500">
-                این توضیحات توسط آگهی‌دهنده ثبت شده است. حسن ملک واسطه معامله نیست؛ پیش از هرگونه
-                تعهد، ملک را بازدید و مدارک مالکیت را بررسی کنید.
+                {listing.agency?.is_own_branch
+                  ? "این آگهی متعلق به شعبه رسمی حسن ملک است و معامله آن مستقیماً از طریق دفتر مرکزی و شعب حضوری انجام می‌شود. برای هماهنگی بازدید یا دریافت مشاوره با شعبه تماس بگیرید."
+                  : "این توضیحات توسط آگهی‌دهنده ثبت شده است. حسن ملک واسطه معامله نیست؛ پیش از هرگونه تعهد، ملک را بازدید و مدارک مالکیت را بررسی کنید."}
               </p>
             </section>
 
@@ -434,9 +441,13 @@ export default async function ListingDetailPage({
           <aside className="space-y-4 lg:sticky lg:top-[92px]">
             <ContactCard listing={listing} />
 
-            {listing.agency ? (
+            {listing.agency && agencyHref ? (
               <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_14px_36px_-30px_rgba(16,28,44,0.4)]">
-                <p className="text-[11px] font-semibold text-slate-500">ارائه‌شده توسط آژانس املاک</p>
+                <p className="text-[11px] font-semibold text-slate-500">
+                  {listing.agency.is_own_branch
+                    ? "ارائه‌شده توسط شعبه رسمی حسن ملک"
+                    : "ارائه‌شده توسط آژانس املاک"}
+                </p>
                 <div className="mt-3 flex items-center gap-3">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-ink text-lg font-black text-white">
                     {listing.agency.logo_url ? (
@@ -448,13 +459,18 @@ export default async function ListingDetailPage({
                   </span>
                   <div className="min-w-0">
                     <Link
-                      href={`/agencies/${encodeURIComponent(listing.agency.slug)}`}
+                      href={agencyHref}
                       className="block truncate text-sm font-black text-ink transition hover:text-brand"
                     >
                       {listing.agency.name}
                     </Link>
                     <div className="mt-1">
-                      {listing.agency.is_verified ? (
+                      {listing.agency.is_own_branch ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-1 text-[10px] font-bold text-brand ring-1 ring-rose-200/80">
+                          <BadgeCheck className="h-3 w-3" />
+                          شعبه رسمی حسن ملک
+                        </span>
+                      ) : listing.agency.is_verified ? (
                         <VerifiedBadge level="license" label="آژانس دارای پروانه تأییدشده" compact />
                       ) : (
                         <span className="text-[11px] text-slate-500">آژانس املاک</span>
@@ -468,10 +484,10 @@ export default async function ListingDetailPage({
                     {listing.agency.phone}
                   </a>
                   <Link
-                    href={`/agencies/${encodeURIComponent(listing.agency.slug)}`}
+                    href={agencyHref}
                     className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
                   >
-                    مشاهده پروفایل
+                    {listing.agency.is_own_branch ? "مشاهده شعبه" : "مشاهده پروفایل"}
                     <ArrowRight className="h-3.5 w-3.5 rotate-180" />
                   </Link>
                 </div>

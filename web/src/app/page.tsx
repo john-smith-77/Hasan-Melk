@@ -18,13 +18,14 @@ import {
   Wallet,
 } from "lucide-react";
 
+import { BranchCard } from "@/components/branches/branch-card";
 import { HeroSearch } from "@/components/home/hero-search";
 import { ListingCard } from "@/components/listing-card";
 import { SectionHeading } from "@/components/ui";
 import { serverApiOrNull } from "@/lib/api";
 import { formatNumber, formatToman } from "@/lib/format";
 import { listingPath } from "@/lib/listings";
-import type { HomeData, LocationsResponse } from "@/lib/types";
+import type { BranchPublic, HomeData, LocationsResponse } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -36,16 +37,19 @@ const EMPTY_HOME: HomeData = {
 };
 
 export default async function HomePage() {
-  const [homeResult, locationsResult] = await Promise.allSettled([
+  const [homeResult, locationsResult, branchesResult] = await Promise.allSettled([
     serverApiOrNull<HomeData>("/home/"),
     serverApiOrNull<LocationsResponse>("/locations/"),
+    serverApiOrNull<BranchPublic[]>("/branches/"),
   ]);
   const home = (homeResult.status === "fulfilled" && homeResult.value) || EMPTY_HOME;
   const locations = (locationsResult.status === "fulfilled" && locationsResult.value) || { cities: [] };
+  const branches = (branchesResult.status === "fulfilled" && branchesResult.value) || [];
   const { featured, latest, top_districts, stats } = home;
   const heroListing = featured[0] || latest[0];
   const secondListing = featured[1] || latest[1];
   const cities = locations.cities;
+  const branchListings = branches.reduce((sum, item) => sum + item.active_listings_count, 0);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -98,8 +102,9 @@ export default async function HomePage() {
                 </span>
               </h1>
               <p className="mt-5 max-w-xl text-[15px] leading-8 text-slate-600 sm:text-base">
-                خرید، فروش، رهن و اجاره ملک؛ با آگهی‌های بررسی‌شده، مالکان مستقیم و آژانس‌های دارای
-                پروانه کسب. قیمت‌ها شفاف، تماس بدون واسطه و اطلاعات مکانی محفوظ.
+                خرید، فروش، رهن و اجاره ملک؛ با شعب حضوری رسمی حسن ملک، آگهی‌های بررسی‌شده،
+                مالکان مستقیم و آژانس‌های دارای پروانه کسب. قیمت‌ها شفاف، تماس بدون واسطه و
+                اطلاعات مکانی محفوظ.
               </p>
 
               <div className="mt-7">
@@ -257,6 +262,97 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* ------------------------------------------------------ Official branches */}
+      {branches.length > 0 && (
+        <section className="container-page pb-12 lg:pb-16">
+          <div className="relative overflow-hidden rounded-[2rem] border border-rose-100 bg-gradient-to-br from-brand-soft via-white to-amber-50 p-6 sm:p-8 lg:p-10">
+            <div className="pointer-events-none absolute -left-16 -top-16 h-52 w-52 rounded-full bg-brand/10 blur-3xl" />
+            <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7">
+                <span className="eyebrow">
+                  <Building2 className="h-3.5 w-3.5" />
+                  شعب حضوری حسن ملک
+                </span>
+                <h2 className="mt-4 text-2xl font-black leading-[1.5] tracking-tight text-ink sm:text-3xl">
+                  حسن ملک خودش هم خانه و زمین می‌فروشد و اجاره می‌دهد
+                </h2>
+                <p className="mt-3 max-w-2xl text-sm leading-8 text-slate-600">
+                  در دفتر مرکزی و شعبه‌های رسمی ما، خرید، فروش، رهن کامل و اجاره خانه، زمین،
+                  آپارتمان و ملک تجاری را به‌صورت مستقیم و حضوری پیگیری کنید؛ در کنار آژانس‌های
+                  همکار تأییدشده.
+                </p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {[
+                    { icon: <HomeIcon className="h-3.5 w-3.5" />, label: "خرید و فروش خانه و زمین" },
+                    { icon: <HandCoins className="h-3.5 w-3.5" />, label: "رهن و اجاره" },
+                    { icon: <Wallet className="h-3.5 w-3.5" />, label: "رهن کامل" },
+                    { icon: <ShieldCheck className="h-3.5 w-3.5" />, label: "کارشناسی و سند" },
+                  ].map((item) => (
+                    <span
+                      key={item.label}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/85 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm"
+                    >
+                      <span className="text-brand">{item.icon}</span>
+                      {item.label}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link href="/branches" className="btn-primary">
+                    مشاهده شعب حضوری
+                    <ArrowLeft className="h-4 w-4" />
+                  </Link>
+                  <a href="tel:02191000000" className="btn-secondary" dir="ltr">
+                    <MapPin className="h-4 w-4" />
+                    021-91000000
+                  </a>
+                </div>
+              </div>
+              <div className="lg:col-span-5">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-white/80 bg-white/90 p-4 shadow-[0_14px_36px_-28px_rgba(16,28,44,0.45)] backdrop-blur">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                      <Building2 className="h-5 w-5" />
+                    </span>
+                    <p className="mt-3 text-2xl font-black leading-none text-ink">
+                      {formatNumber(branches.length)}
+                    </p>
+                    <p className="mt-1.5 text-[11px] text-slate-500">شعبه رسمی و حضوری</p>
+                  </div>
+                  <div className="rounded-2xl border border-white/80 bg-white/90 p-4 shadow-[0_14px_36px_-28px_rgba(16,28,44,0.45)] backdrop-blur">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                      <BadgeCheck className="h-5 w-5" />
+                    </span>
+                    <p className="mt-3 text-2xl font-black leading-none text-ink">
+                      {formatNumber(branchListings)}
+                    </p>
+                    <p className="mt-1.5 text-[11px] text-slate-500">آگهی مستقیم شعب</p>
+                  </div>
+                </div>
+                <div className="mt-3 rounded-2xl border border-white/80 bg-white/90 p-4 text-xs leading-7 text-slate-600 shadow-[0_14px_36px_-28px_rgba(16,28,44,0.45)] backdrop-blur">
+                  <span className="flex items-center gap-1.5 font-bold text-ink">
+                    <MapPin className="h-4 w-4 text-brand" />
+                    دفتر مرکزی و شعبه‌ها در تهران
+                  </span>
+                  <p className="mt-1.5">
+                    {branches
+                      .map((branch) => branch.name.replace(" حسن ملک", ""))
+                      .slice(0, 4)
+                      .join("، ")}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {branches.slice(0, 4).map((branch) => (
+              <BranchCard key={branch.id} branch={branch} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ------------------------------------------------------------ Featured */}
       {featured.length > 0 && (
