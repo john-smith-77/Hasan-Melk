@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LifeBuoy,
   ListChecks,
+  Newspaper,
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
@@ -26,6 +27,7 @@ const ADMIN_NAV = [
   { href: "/admin/reports", label: "گزارش‌های تخلف", icon: Flag, exact: false },
   { href: "/admin/consultations", label: "درخواست‌های مشاوره", icon: Headset, exact: false },
   { href: "/admin/support", label: "تیکت‌های پشتیبانی", icon: LifeBuoy, exact: false },
+  { href: "/admin/blog", label: "مدیریت بلاگ", icon: Newspaper, exact: false },
 ];
 
 function isActive(pathname: string, href: string, exact: boolean): boolean {

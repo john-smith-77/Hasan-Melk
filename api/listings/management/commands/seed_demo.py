@@ -349,6 +349,7 @@ class Command(BaseCommand):
             self._clean_media()
         with transaction.atomic():
             self._seed()
+        call_command("seed_blog")
         self.stdout.write(self.style.SUCCESS("Demo data seeded successfully."))
         self.stdout.write("Admin login (OTP): 09120000000 | Django admin password: admin12345")
         self.stdout.write("Owner demo: 09121111111 | Agency demo: 09121234567 | Buyer demo: 09122222222")
@@ -357,7 +358,7 @@ class Command(BaseCommand):
     def _clean_media(self):
         import shutil
 
-        for folder in ("listings", "agencies"):
+        for folder in ("listings", "agencies", "blog"):
             target = Path(settings.MEDIA_ROOT) / folder
             if target.exists():
                 shutil.rmtree(target, ignore_errors=True)

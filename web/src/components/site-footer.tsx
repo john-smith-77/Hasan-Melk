@@ -55,6 +55,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/blog" className="transition hover:text-brand">
+                بلاگ و راهنمای مسکن
+              </Link>
+            </li>
+            <li>
               <Link href="/consultation" className="transition hover:text-brand">
                 مشاوره تخصصی ملک
               </Link>

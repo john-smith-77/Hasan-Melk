@@ -1,7 +1,14 @@
 import type { MetadataRoute } from "next";
 
 import { serverApiOrNull } from "@/lib/api";
-import type { AgencyPublic, BranchPublic, HomeData, Listing, Paginated } from "@/lib/types";
+import type {
+  AgencyPublic,
+  BlogListResponse,
+  BranchPublic,
+  HomeData,
+  Listing,
+  Paginated,
+} from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +30,7 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: MetadataR
   { path: "/assistant", priority: 0.9, changeFrequency: "weekly" },
   { path: "/investment", priority: 0.85, changeFrequency: "weekly" },
   { path: "/statistics", priority: 0.85, changeFrequency: "daily" },
+  { path: "/blog", priority: 0.85, changeFrequency: "daily" },
   { path: "/consultation", priority: 0.85, changeFrequency: "weekly" },
   { path: "/support", priority: 0.8, changeFrequency: "weekly" },
   { path: "/branches", priority: 0.85, changeFrequency: "weekly" },
@@ -36,6 +44,8 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: MetadataR
 
 /** Maximum number of listing pages (48 per page) included in the sitemap. */
 const MAX_LISTING_PAGES = 20;
+/** Maximum number of blog pages (48 posts per page) included in the sitemap. */
+const MAX_BLOG_PAGES = 10;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = STATIC_PAGES.map((page) => ({
@@ -74,6 +84,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.8,
       });
     }
+  }
+
+  // Published blog posts (newest first), paginated to keep the sitemap bounded.
+  for (let page = 1; page <= MAX_BLOG_PAGES; page += 1) {
+    const data = await serverApiOrNull<BlogListResponse>(
+      `/blog/?page_size=48&page=${page}`,
+    );
+    if (!data || data.results.length === 0) break;
+    for (const post of data.results) {
+      entries.push({
+        url: absolute(`/blog/${encodeURIComponent(post.slug)}`),
+        lastModified: safeDate(post.published_at),
+        changeFrequency: "weekly",
+        priority: 0.65,
+      });
+    }
+    if (!data.next || page >= data.total_pages) break;
   }
 
   // Official Iran Malek branches.

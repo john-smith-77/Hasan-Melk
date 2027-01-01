@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
@@ -10,6 +10,13 @@ from rest_framework.routers import DefaultRouter
 
 from accounts.views import CSRFView, LogoutView, MeView, OTPRequestView, OTPVerifyView
 from agencies.views import AgencyViewSet, BranchViewSet, MyAgencyView
+from blog.views import (
+    BlogAdminDetailView,
+    BlogAdminListCreateView,
+    BlogMetaView,
+    BlogPostDetailView,
+    BlogPostListView,
+)
 from leads.views import (
     ConsultationDetailView,
     ConsultationListCreateView,
@@ -82,6 +89,12 @@ api_v1 = [
     path("consultations/meta/", ConsultationMetaView.as_view(), name="consultations-meta"),
     path("consultations/", ConsultationListCreateView.as_view(), name="consultations"),
     path("consultations/<int:pk>/", ConsultationDetailView.as_view(), name="consultation-detail"),
+    # Blog (public)
+    path("blog/meta/", BlogMetaView.as_view(), name="blog-meta"),
+    path("blog/manage/", BlogAdminListCreateView.as_view(), name="blog-admin-list"),
+    path("blog/manage/<int:pk>/", BlogAdminDetailView.as_view(), name="blog-admin-detail"),
+    path("blog/", BlogPostListView.as_view(), name="blog-list"),
+    re_path(r"^blog/(?P<slug>[^/]+)/$", BlogPostDetailView.as_view(), name="blog-detail"),
     # Support tickets
     path("support/meta/", SupportMetaView.as_view(), name="support-meta"),
     path("support/track/", SupportTrackView.as_view(), name="support-track"),

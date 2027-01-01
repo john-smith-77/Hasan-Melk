@@ -1,4 +1,4 @@
-import type { DealType, ListingStatus, PropertyType } from "./types";
+import type { BlogCategory, BlogStatus, DealType, ListingStatus, PropertyType } from "./types";
 
 export const SITE_NAME = "ایران ملک";
 export const SITE_DESCRIPTION =
@@ -271,6 +271,46 @@ export const SUPPORT_STATUS_BADGE: Record<string, string> = {
   in_progress: "bg-sky-100 text-sky-800",
   resolved: "bg-emerald-100 text-emerald-800",
   closed: "bg-slate-100 text-slate-600",
+};
+
+export const BLOG_CATEGORIES: { value: BlogCategory; label: string }[] = [
+  { value: "market", label: "تحلیل بازار مسکن" },
+  { value: "buying", label: "راهنمای خرید" },
+  { value: "renting", label: "رهن و اجاره" },
+  { value: "investment", label: "سرمایه‌گذاری" },
+  { value: "legal", label: "حقوقی و اسناد" },
+  { value: "home", label: "خانه و زندگی" },
+  { value: "news", label: "اخبار ایران ملک" },
+];
+
+export const BLOG_CATEGORY_LABEL: Record<BlogCategory, string> = {
+  market: "تحلیل بازار مسکن",
+  buying: "راهنمای خرید",
+  renting: "رهن و اجاره",
+  investment: "سرمایه‌گذاری",
+  legal: "حقوقی و اسناد",
+  home: "خانه و زندگی",
+  news: "اخبار ایران ملک",
+};
+
+export const BLOG_CATEGORY_BADGE: Record<BlogCategory, string> = {
+  market: "bg-brand-soft text-brand",
+  buying: "bg-emerald-50 text-emerald-700",
+  renting: "bg-sky-50 text-sky-700",
+  investment: "bg-amber-50 text-amber-800",
+  legal: "bg-violet-50 text-violet-700",
+  home: "bg-teal-50 text-teal-700",
+  news: "bg-slate-100 text-slate-700",
+};
+
+export const BLOG_STATUS_LABEL: Record<BlogStatus, string> = {
+  draft: "پیش‌نویس",
+  published: "منتشرشده",
+};
+
+export const BLOG_STATUS_BADGE: Record<BlogStatus, string> = {
+  draft: "bg-slate-100 text-slate-600",
+  published: "bg-emerald-100 text-emerald-800",
 };
 
 export const DEAL_PRICE_PARAMS: Record<DealType, { minKey: string; maxKey: string; label: string }> = {

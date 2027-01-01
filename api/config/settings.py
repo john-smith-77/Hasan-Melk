@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "agencies",
     "listings",
     "leads",
+    "blog",
 ]
 
 MIDDLEWARE = [

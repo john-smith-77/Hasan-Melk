@@ -706,3 +706,74 @@ export interface SupportTrackTicket {
 export interface SupportListResponse extends Paginated<SupportTicket> {
   counts: Record<SupportStatus, number>;
 }
+
+export type BlogCategory =
+  | "market"
+  | "buying"
+  | "renting"
+  | "investment"
+  | "legal"
+  | "home"
+  | "news";
+export type BlogStatus = "draft" | "published";
+
+export interface BlogPostSummary {
+  id: number;
+  slug: string;
+  title: string;
+  category: BlogCategory;
+  category_label: string;
+  excerpt: string;
+  cover_image: string | null;
+  cover_alt: string;
+  author_name: string;
+  author_role: string;
+  tags: string[];
+  read_time_minutes: number;
+  is_featured: boolean;
+  published_at: string | null;
+  views_count: number;
+}
+
+export interface BlogPostDetail extends BlogPostSummary {
+  content: string;
+  related: BlogPostSummary[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BlogListFilters {
+  category: BlogCategory | null;
+  q: string;
+  tag: string;
+}
+
+export interface BlogListResponse extends Paginated<BlogPostSummary> {
+  filters: BlogListFilters;
+}
+
+export interface BlogCategoryOption {
+  value: BlogCategory;
+  label: string;
+  count: number;
+}
+
+export interface BlogTagOption {
+  value: string;
+  count: number;
+}
+
+export interface BlogMeta {
+  categories: BlogCategoryOption[];
+  tags: BlogTagOption[];
+  total: number;
+}
+
+export interface BlogPostAdmin extends BlogPostDetail {
+  status: BlogStatus;
+  status_label: string;
+}
+
+export interface BlogAdminListResponse extends Paginated<BlogPostAdmin> {
+  counts: { draft: number; published: number; all: number };
+}

@@ -23,6 +23,7 @@ import {
   Wallet,
 } from "lucide-react";
 
+import { BlogCard } from "@/components/blog/blog-card";
 import { BranchCard } from "@/components/branches/branch-card";
 import { HeroSearch } from "@/components/home/hero-search";
 import { ListingCard } from "@/components/listing-card";
@@ -30,7 +31,13 @@ import { SectionHeading } from "@/components/ui";
 import { serverApiOrNull } from "@/lib/api";
 import { formatNumber, formatToman } from "@/lib/format";
 import { listingPath } from "@/lib/listings";
-import type { BranchPublic, HomeData, LocationsResponse, MarketStatistics } from "@/lib/types";
+import type {
+  BlogListResponse,
+  BranchPublic,
+  HomeData,
+  LocationsResponse,
+  MarketStatistics,
+} from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -51,17 +58,21 @@ const EMPTY_HOME: HomeData = {
 };
 
 export default async function HomePage() {
-  const [homeResult, locationsResult, branchesResult, marketStatsResult] = await Promise.allSettled([
-    serverApiOrNull<HomeData>("/home/"),
-    serverApiOrNull<LocationsResponse>("/locations/"),
-    serverApiOrNull<BranchPublic[]>("/branches/"),
-    serverApiOrNull<MarketStatistics>("/statistics/"),
-  ]);
+  const [homeResult, locationsResult, branchesResult, marketStatsResult, blogResult] =
+    await Promise.allSettled([
+      serverApiOrNull<HomeData>("/home/"),
+      serverApiOrNull<LocationsResponse>("/locations/"),
+      serverApiOrNull<BranchPublic[]>("/branches/"),
+      serverApiOrNull<MarketStatistics>("/statistics/"),
+      serverApiOrNull<BlogListResponse>("/blog/?page_size=3"),
+    ]);
   const home = (homeResult.status === "fulfilled" && homeResult.value) || EMPTY_HOME;
   const locations = (locationsResult.status === "fulfilled" && locationsResult.value) || { cities: [] };
   const branches = (branchesResult.status === "fulfilled" && branchesResult.value) || [];
   const marketStats =
     (marketStatsResult.status === "fulfilled" && marketStatsResult.value) || null;
+  const blogPosts =
+    (blogResult.status === "fulfilled" && blogResult.value?.results) || [];
   const { featured, latest, top_districts, top_cities, stats } = home;
   const heroListing = featured[0] || latest[0];
   const secondListing = featured[1] || latest[1];
@@ -573,6 +584,30 @@ export default async function HomePage() {
             {latest.slice(0, 8).map((listing) => (
               <ListingCard key={listing.id} listing={listing} />
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* -------------------------------------------------------------- Blog */}
+      {blogPosts.length > 0 && (
+        <section className="border-y border-slate-200/70 bg-cream/60 py-12 lg:py-16">
+          <div className="container-page">
+            <SectionHeading
+              eyebrow="بلاگ ایران ملک"
+              title="راهنماها و تحلیل‌های بازار مسکن"
+              subtitle="از بررسی سند و انتخاب محله تا مقایسه رهن کامل و رهن و اجاره؛ جدیدترین مقالات تحریریه و کارشناسان ایران ملک را بخوانید."
+              action={
+                <Link href="/blog" className="btn-secondary">
+                  مشاهده همه مقالات
+                  <ArrowLeft className="h-4 w-4" />
+                </Link>
+              }
+            />
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {blogPosts.slice(0, 3).map((post) => (
+                <BlogCard key={post.id} post={post} />
+              ))}
+            </div>
           </div>
         </section>
       )}

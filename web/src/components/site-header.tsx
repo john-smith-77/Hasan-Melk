@@ -25,6 +25,7 @@ const NAV_ITEMS: { href: string; label: string; exact: boolean; className?: stri
   { href: "/dashboard/listings/new", label: "ثبت آگهی", exact: false },
   { href: "/investment", label: "سرمایه‌گذاری", exact: false },
   { href: "/statistics", label: "آمار بازار", exact: false },
+  { href: "/blog", label: "بلاگ", exact: false },
   { href: "/consultation", label: "مشاوره", exact: false },
   { href: "/branches", label: "شعب حضوری", exact: false, className: "lg:hidden xl:inline-flex" },
   { href: "/agencies", label: "آژانس‌های املاک", exact: false },
