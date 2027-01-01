@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { AssistantFloatingButton } from "@/components/assistant-floating-button";
-import { ConsultationFloatingButton } from "@/components/consultation/consultation-floating-button";
+import { SupportFloatingButton } from "@/components/support/support-floating-button";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="flex-1">{children}</main>
           <SiteFooter />
           <AssistantFloatingButton />
-          <ConsultationFloatingButton />
+          <SupportFloatingButton />
         </Providers>
       </body>
     </html>

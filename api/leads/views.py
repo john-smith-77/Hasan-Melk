@@ -5,10 +5,11 @@ from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.utils import normalize_phone
 from agencies.models import AgencyMember
 from config.pagination import StandardPagination
 
-from .models import ConsultationRequest, Lead
+from .models import ConsultationRequest, Lead, SupportTicket
 from .serializers import (
     ConsultationCreateSerializer,
     ConsultationRequestSerializer,
@@ -16,6 +17,10 @@ from .serializers import (
     LeadCreateSerializer,
     LeadSerializer,
     LeadUpdateSerializer,
+    SupportCreateSerializer,
+    SupportTicketSerializer,
+    SupportTicketTrackSerializer,
+    SupportUpdateSerializer,
 )
 
 
@@ -183,5 +188,123 @@ class ConsultationDetailView(APIView):
             {
                 "detail": "وضعیت درخواست مشاوره به‌روزرسانی شد.",
                 "consultation": ConsultationRequestSerializer(consultation).data,
+            }
+        )
+
+
+def support_meta():
+    def options(choices):
+        return [{"value": value, "label": label} for value, label in choices]
+
+    return {
+        "categories": options(SupportTicket.Category.choices),
+        "statuses": options(SupportTicket.Status.choices),
+        "response_time": "حداکثر ۱ روز کاری",
+        "support_hours": "شنبه تا چهارشنبه ۹ تا ۱۷، پنجشنبه ۹ تا ۱۳",
+        "support_phone": "021-91000000",
+        "support_email": "support@iranmalek.ir",
+    }
+
+
+class SupportMetaView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response(support_meta())
+
+
+class SupportTrackView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        raw_phone = (request.query_params.get("phone") or "").strip()
+        code = (request.query_params.get("code") or "").strip().upper()
+        if not code or not raw_phone:
+            return Response(
+                {"detail": "کد پیگیری و شماره موبایل را وارد کنید."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        phone = normalize_phone(raw_phone)
+        if len(phone) != 11 or not phone.startswith("09") or not phone.isdigit():
+            return Response(
+                {"detail": "شماره موبایل معتبر نیست."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        ticket = SupportTicket.objects.filter(tracking_code__iexact=code, phone=phone).first()
+        if not ticket:
+            return Response(
+                {"detail": "تیکتی با این کد پیگیری و شماره موبایل پیدا نشد."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return Response({"ticket": SupportTicketTrackSerializer(ticket).data})
+
+
+class SupportListCreateView(APIView):
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [AllowAny()]
+        return [IsAdminUser()]
+
+    def get(self, request):
+        qs = SupportTicket.objects.all().order_by("-created_at")
+        status_filter = request.query_params.get("status", "new")
+        if status_filter and status_filter not in SupportTicket.Status.values:
+            return Response({"detail": "وضعیت تیکت پشتیبانی نامعتبر است."}, status=status.HTTP_400_BAD_REQUEST)
+        if status_filter:
+            qs = qs.filter(status=status_filter)
+        category_filter = request.query_params.get("category", "")
+        if category_filter:
+            if category_filter not in SupportTicket.Category.values:
+                return Response({"detail": "دسته‌بندی تیکت پشتیبانی نامعتبر است."}, status=status.HTTP_400_BAD_REQUEST)
+            qs = qs.filter(category=category_filter)
+        query = (request.query_params.get("q") or "").strip()
+        if query:
+            qs = qs.filter(
+                Q(full_name__icontains=query)
+                | Q(phone__icontains=query)
+                | Q(tracking_code__icontains=query)
+                | Q(subject__icontains=query)
+                | Q(message__icontains=query)
+            )
+
+        paginator = StandardPagination()
+        page = paginator.paginate_queryset(qs, request, view=self)
+        serializer = SupportTicketSerializer(page, many=True)
+        response = paginator.get_paginated_response(serializer.data)
+        response.data["counts"] = {
+            value: SupportTicket.objects.filter(status=value).count()
+            for value in SupportTicket.Status.values
+        }
+        return response
+
+    def post(self, request):
+        serializer = SupportCreateSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        ticket = serializer.save()
+        payload = SupportTicketSerializer(ticket).data
+        return Response(
+            {
+                "detail": (
+                    f"تیکت پشتیبانی شما با کد پیگیری {ticket.tracking_code} ثبت شد. "
+                    "تیم پشتیبانی ایران ملک در کوتاه‌ترین زمان پاسخ می‌دهد."
+                ),
+                "ticket": payload,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class SupportDetailView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def patch(self, request, pk):
+        ticket = get_object_or_404(SupportTicket, pk=pk)
+        serializer = SupportUpdateSerializer(ticket, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(
+            {
+                "detail": "تیکت پشتیبانی به‌روزرسانی شد.",
+                "ticket": SupportTicketSerializer(ticket).data,
             }
         )

@@ -5,6 +5,7 @@ import {
   BookOpen,
   Building2,
   Clock,
+  LifeBuoy,
   Mail,
   MapPin,
   MessageSquareText,
@@ -99,6 +100,18 @@ export default function ContactPage() {
 
           <div className="rounded-2xl border border-line bg-white p-6 sm:p-7">
             <h2 className="text-lg font-black text-ink">راه‌های سریع‌تر</h2>
+            <Link
+              href="/support"
+              className="mt-4 flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50/60 p-4 transition hover:border-teal-300 hover:bg-teal-50"
+            >
+              <LifeBuoy className="mt-0.5 h-5 w-5 shrink-0 text-teal-600" />
+              <span>
+                <span className="block text-sm font-bold text-ink">مرکز پشتیبانی و ثبت تیکت</span>
+                <span className="mt-1 block text-xs leading-6 text-slate-600">
+                  ثبت تیکت با کد پیگیری اختصاصی، پیگیری آنلاین وضعیت و دسته‌بندی موضوعی مشکلات
+                </span>
+              </span>
+            </Link>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <Link
                 href="/faq"

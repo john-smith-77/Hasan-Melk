@@ -11,6 +11,7 @@ import {
   Headset,
   Home as HomeIcon,
   KeyRound,
+  LifeBuoy,
   MessageSquareText,
   MapPin,
   PlusCircle,
@@ -473,6 +474,10 @@ export default async function HomePage() {
                 <Link href="/consultation#consultation-form" className="btn-secondary">
                   <Headset className="h-4 w-4" />
                   مشاوره تلفنی، حضوری یا آنلاین
+                </Link>
+                <Link href="/support" className="btn-secondary">
+                  <LifeBuoy className="h-4 w-4" />
+                  پشتیبانی و ثبت تیکت
                 </Link>
               </div>
             </div>

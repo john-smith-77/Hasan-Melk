@@ -248,6 +248,31 @@ export const CONSULTATION_STATUS_BADGE: Record<string, string> = {
   cancelled: "bg-slate-100 text-slate-600",
 };
 
+export const SUPPORT_CATEGORY_LABEL: Record<string, string> = {
+  account: "حساب کاربری و ورود",
+  listing: "ثبت و مدیریت آگهی",
+  agency: "آژانس و پروانه کسب",
+  consultation: "مشاوره و درخواست‌ها",
+  report: "گزارش تخلف یا آگهی نامناسب",
+  technical: "مشکل فنی و نمایش سایت",
+  suggestion: "پیشنهاد و انتقاد",
+  other: "سایر موضوع‌ها",
+};
+
+export const SUPPORT_STATUS_LABEL: Record<string, string> = {
+  new: "جدید",
+  in_progress: "در حال بررسی",
+  resolved: "پاسخ داده شد",
+  closed: "بسته‌شده",
+};
+
+export const SUPPORT_STATUS_BADGE: Record<string, string> = {
+  new: "bg-amber-100 text-amber-800",
+  in_progress: "bg-sky-100 text-sky-800",
+  resolved: "bg-emerald-100 text-emerald-800",
+  closed: "bg-slate-100 text-slate-600",
+};
+
 export const DEAL_PRICE_PARAMS: Record<DealType, { minKey: string; maxKey: string; label: string }> = {
   sale: { minKey: "min_sale_price", maxKey: "max_sale_price", label: "قیمت فروش" },
   rent: { minKey: "min_monthly_rent", maxKey: "max_monthly_rent", label: "اجاره ماهانه" },

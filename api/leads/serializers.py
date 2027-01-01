@@ -8,7 +8,7 @@ from listings.models import Listing
 from listings.serializers import file_url, user_can_manage_listing
 from locations.models import City
 
-from .models import ConsultationRequest, Lead
+from .models import ConsultationRequest, Lead, SupportTicket
 
 
 class LeadListingSerializer(serializers.ModelSerializer):
@@ -231,6 +231,112 @@ class ConsultationUpdateSerializer(serializers.ModelSerializer):
     def validate_status(self, value):
         if value not in ConsultationRequest.Status.values:
             raise serializers.ValidationError("وضعیت درخواست مشاوره معتبر نیست.")
+        return value
+
+    def validate_admin_note(self, value):
+        value = (value or "").strip()
+        if len(value) > 2000:
+            raise serializers.ValidationError("یادداشت کارشناس حداکثر ۲۰۰۰ حرف است.")
+        return value
+
+
+class SupportTicketSerializer(serializers.ModelSerializer):
+    category_label = serializers.CharField(source="get_category_display", read_only=True)
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+
+    class Meta:
+        model = SupportTicket
+        fields = [
+            "id",
+            "tracking_code",
+            "full_name",
+            "phone",
+            "category",
+            "category_label",
+            "subject",
+            "message",
+            "status",
+            "status_label",
+            "admin_note",
+            "created_at",
+            "updated_at",
+        ]
+
+
+class SupportTicketTrackSerializer(serializers.ModelSerializer):
+    category_label = serializers.CharField(source="get_category_display", read_only=True)
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+
+    class Meta:
+        model = SupportTicket
+        fields = [
+            "tracking_code",
+            "category",
+            "category_label",
+            "subject",
+            "status",
+            "status_label",
+            "created_at",
+            "updated_at",
+        ]
+
+
+class SupportCreateSerializer(serializers.Serializer):
+    full_name = serializers.CharField(max_length=120)
+    phone = serializers.CharField(max_length=20)
+    category = serializers.ChoiceField(choices=SupportTicket.Category.choices)
+    subject = serializers.CharField(max_length=150)
+    message = serializers.CharField(max_length=2000)
+
+    def validate_full_name(self, value):
+        value = " ".join(value.split())
+        if len(value) < 3:
+            raise serializers.ValidationError("نام و نام خانوادگی را کامل وارد کنید.")
+        return value
+
+    def validate_phone(self, value):
+        phone = normalize_phone(value)
+        if len(phone) != 11 or not phone.startswith("09") or not phone.isdigit():
+            raise serializers.ValidationError("شماره تماس معتبر نیست.")
+        return phone
+
+    def validate_subject(self, value):
+        value = " ".join(value.split())
+        if len(value) < 5:
+            raise serializers.ValidationError("موضوع تیکت را کمی کامل‌تر بنویسید (حداقل ۵ حرف).")
+        return value
+
+    def validate_message(self, value):
+        value = value.strip()
+        if len(value) < 10:
+            raise serializers.ValidationError("توضیحات مشکل یا پرسش خود را کامل‌تر بنویسید (حداقل ۱۰ حرف).")
+        return value
+
+    def validate(self, attrs):
+        duplicate = SupportTicket.objects.filter(
+            phone=attrs["phone"],
+            category=attrs["category"],
+            subject=attrs["subject"],
+            created_at__gte=timezone.now() - timedelta(minutes=2),
+        ).exists()
+        if duplicate:
+            raise serializers.ValidationError("تیکت شما اخیراً ثبت شده است. لطفاً چند دقیقه دیگر دوباره تلاش کنید.")
+        return attrs
+
+    def create(self, validated_data):
+        request = self.context["request"]
+        user = request.user if request.user.is_authenticated else None
+        return SupportTicket.objects.create(user=user, **validated_data)
+
+
+class SupportUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SupportTicket
+        fields = ["status", "admin_note"]
+
+    def validate_status(self, value):
+        if value not in SupportTicket.Status.values:
+            raise serializers.ValidationError("وضعیت تیکت پشتیبانی معتبر نیست.")
         return value
 
     def validate_admin_note(self, value):

@@ -4,18 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Headset } from "lucide-react";
 
-export function ConsultationFloatingButton() {
+export function SupportFloatingButton() {
   const pathname = usePathname();
 
-  if (pathname === "/consultation" || pathname.startsWith("/consultation/")) {
+  if (pathname === "/support" || pathname.startsWith("/support/")) {
     return null;
   }
 
   return (
     <Link
-      href="/consultation"
-      aria-label="مشاوره تخصصی ایران ملک"
-      title="مشاوره تخصصی ملک"
+      href="/support"
+      aria-label="پشتیبانی ایران ملک"
+      title="پشتیبانی و ثبت تیکت"
       className="group fixed bottom-5 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-gradient-to-bl from-emerald-500 via-teal-500 to-sky-600 p-3.5 text-white shadow-[0_18px_40px_-12px_rgba(13,148,136,0.78)] ring-4 ring-white/80 transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_46px_-12px_rgba(13,148,136,0.92)] sm:bottom-6 sm:right-6"
     >
       <span
@@ -30,7 +30,7 @@ export function ConsultationFloatingButton() {
         </span>
       </span>
       <span className="max-w-0 overflow-hidden whitespace-nowrap text-xs font-black opacity-0 transition-all duration-300 group-hover:max-w-40 group-hover:pl-1 group-hover:opacity-100">
-        مشاوره تخصصی
+        پشتیبانی
       </span>
     </Link>
   );

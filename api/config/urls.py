@@ -16,6 +16,10 @@ from leads.views import (
     ConsultationMetaView,
     LeadDetailView,
     LeadListCreateView,
+    SupportDetailView,
+    SupportListCreateView,
+    SupportMetaView,
+    SupportTrackView,
 )
 from listings.moderation_views import (
     ModerationAgencyApproveView,
@@ -76,6 +80,11 @@ api_v1 = [
     path("consultations/meta/", ConsultationMetaView.as_view(), name="consultations-meta"),
     path("consultations/", ConsultationListCreateView.as_view(), name="consultations"),
     path("consultations/<int:pk>/", ConsultationDetailView.as_view(), name="consultation-detail"),
+    # Support tickets
+    path("support/meta/", SupportMetaView.as_view(), name="support-meta"),
+    path("support/track/", SupportTrackView.as_view(), name="support-track"),
+    path("support/", SupportListCreateView.as_view(), name="support-tickets"),
+    path("support/<int:pk>/", SupportDetailView.as_view(), name="support-ticket-detail"),
     # Moderation
     path("moderation/summary/", ModerationSummaryView.as_view(), name="moderation-summary"),
     path("moderation/listings/", ModerationListingListView.as_view(), name="moderation-listings"),

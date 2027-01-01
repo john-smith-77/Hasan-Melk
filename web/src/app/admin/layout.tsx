@@ -9,6 +9,7 @@ import {
   Flag,
   Headset,
   LayoutDashboard,
+  LifeBuoy,
   ListChecks,
   ShieldAlert,
   ShieldCheck,
@@ -24,6 +25,7 @@ const ADMIN_NAV = [
   { href: "/admin/agencies", label: "تأیید آژانس‌ها", icon: Building2, exact: false },
   { href: "/admin/reports", label: "گزارش‌های تخلف", icon: Flag, exact: false },
   { href: "/admin/consultations", label: "درخواست‌های مشاوره", icon: Headset, exact: false },
+  { href: "/admin/support", label: "تیکت‌های پشتیبانی", icon: LifeBuoy, exact: false },
 ];
 
 function isActive(pathname: string, href: string, exact: boolean): boolean {

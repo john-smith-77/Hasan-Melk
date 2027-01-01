@@ -521,3 +521,54 @@ export interface ConsultationRequest {
 export interface ConsultationListResponse extends Paginated<ConsultationRequest> {
   counts: Record<ConsultationStatus, number>;
 }
+
+export type SupportCategory =
+  | "account"
+  | "listing"
+  | "agency"
+  | "consultation"
+  | "report"
+  | "technical"
+  | "suggestion"
+  | "other";
+export type SupportStatus = "new" | "in_progress" | "resolved" | "closed";
+
+export interface SupportMeta {
+  categories: ConsultationOption<SupportCategory>[];
+  statuses: ConsultationOption<SupportStatus>[];
+  response_time: string;
+  support_hours: string;
+  support_phone: string;
+  support_email: string;
+}
+
+export interface SupportTicket {
+  id: number;
+  tracking_code: string;
+  full_name: string;
+  phone: string;
+  category: SupportCategory;
+  category_label: string;
+  subject: string;
+  message: string;
+  status: SupportStatus;
+  status_label: string;
+  admin_note: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SupportTrackTicket {
+  tracking_code: string;
+  category: SupportCategory;
+  category_label: string;
+  subject: string;
+  status: SupportStatus;
+  status_label: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SupportListResponse extends Paginated<SupportTicket> {
+  counts: Record<SupportStatus, number>;
+}

@@ -96,6 +96,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/support" className="transition hover:text-brand">
+                پشتیبانی و ثبت تیکت
+              </Link>
+            </li>
+            <li>
               <Link href="/contact" className="transition hover:text-brand">
                 تماس با ما
               </Link>
@@ -123,6 +128,12 @@ export function SiteFooter() {
               <span>شنبه تا پنجشنبه، ۹ تا ۱۸</span>
             </li>
           </ul>
+          <Link
+            href="/support"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-bold text-white transition hover:bg-brand/90"
+          >
+            ثبت تیکت پشتیبانی
+          </Link>
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ConsultationRequest, Lead
+from .models import ConsultationRequest, Lead, SupportTicket
 
 
 @admin.register(Lead)
@@ -45,5 +45,29 @@ class ConsultationRequestAdmin(admin.ModelAdmin):
                 )
             },
         ),
+        ("پیگیری", {"fields": ("status", "admin_note", "updated_at")}),
+    )
+
+
+@admin.register(SupportTicket)
+class SupportTicketAdmin(admin.ModelAdmin):
+    list_display = (
+        "tracking_code",
+        "subject",
+        "full_name",
+        "phone",
+        "category",
+        "status",
+        "created_at",
+    )
+    list_filter = ("status", "category", "created_at")
+    search_fields = ("tracking_code", "subject", "full_name", "phone", "message", "admin_note")
+    readonly_fields = ("tracking_code", "created_at", "updated_at")
+    fieldsets = (
+        (
+            "ثبت‌کننده",
+            {"fields": ("tracking_code", "user", "full_name", "phone", "created_at")},
+        ),
+        ("تیکت", {"fields": ("category", "subject", "message")}),
         ("پیگیری", {"fields": ("status", "admin_note", "updated_at")}),
     )
