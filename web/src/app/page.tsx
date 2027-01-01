@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   BadgeCheck,
+  BarChart3,
   Building2,
   CheckCircle2,
   ChevronLeft,
@@ -29,7 +30,7 @@ import { SectionHeading } from "@/components/ui";
 import { serverApiOrNull } from "@/lib/api";
 import { formatNumber, formatToman } from "@/lib/format";
 import { listingPath } from "@/lib/listings";
-import type { BranchPublic, HomeData, LocationsResponse } from "@/lib/types";
+import type { BranchPublic, HomeData, LocationsResponse, MarketStatistics } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -50,14 +51,17 @@ const EMPTY_HOME: HomeData = {
 };
 
 export default async function HomePage() {
-  const [homeResult, locationsResult, branchesResult] = await Promise.allSettled([
+  const [homeResult, locationsResult, branchesResult, marketStatsResult] = await Promise.allSettled([
     serverApiOrNull<HomeData>("/home/"),
     serverApiOrNull<LocationsResponse>("/locations/"),
     serverApiOrNull<BranchPublic[]>("/branches/"),
+    serverApiOrNull<MarketStatistics>("/statistics/"),
   ]);
   const home = (homeResult.status === "fulfilled" && homeResult.value) || EMPTY_HOME;
   const locations = (locationsResult.status === "fulfilled" && locationsResult.value) || { cities: [] };
   const branches = (branchesResult.status === "fulfilled" && branchesResult.value) || [];
+  const marketStats =
+    (marketStatsResult.status === "fulfilled" && marketStatsResult.value) || null;
   const { featured, latest, top_districts, top_cities, stats } = home;
   const heroListing = featured[0] || latest[0];
   const secondListing = featured[1] || latest[1];
@@ -676,6 +680,99 @@ export default async function HomePage() {
                   </div>
                 </Link>
               ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ---------------------------------------------------------- Statistics */}
+      {marketStats && (
+        <section className="container-page py-12 lg:py-16">
+          <SectionHeading
+            eyebrow="آمار بازار مسکن"
+            title="نبض بازار مسکن ایران را زنده ببینید"
+            subtitle="شاخص‌های کلیدی بازار از آگهی‌های فعال و تأییدشده ایران ملک محاسبه می‌شود؛ با فیلتر شهر، نوع معامله و نوع ملک، آمار را دقیق‌تر بررسی کنید."
+            action={
+              <Link href="/statistics" className="btn-primary">
+                <BarChart3 className="h-4 w-4" />
+                مشاهده آمار کامل بازار
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+            }
+          />
+          <div className="mt-8 overflow-hidden rounded-3xl border border-line bg-gradient-to-l from-brand-soft via-white to-cream p-5 shadow-[0_18px_50px_-34px_rgba(16,28,44,0.55)] sm:p-8">
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-xs font-bold text-white">
+                  <BarChart3 className="h-3.5 w-3.5" />
+                  آمار شفاف و به‌روز
+                </span>
+                <h3 className="mt-4 text-xl font-black leading-[1.6] text-ink sm:text-2xl">
+                  میانگین قیمت هر متر، ودیعه، اجاره و ترکیب بازار در یک نگاه
+                </h3>
+                <p className="mt-3 text-sm leading-8 text-slate-600">
+                  اعداد زیر از {formatNumber(marketStats.summary.active_listings)} آگهی فعال در{" "}
+                  {formatNumber(marketStats.summary.covered_cities)} شهر محاسبه شده‌اند. در صفحه آمار می‌توانید
+                  پراکندگی قیمت، رتبه‌بندی استان‌ها و شهرها، مناطق پرمتقاضی و روند ۱۲ ماه گذشته را ببینید.
+                </p>
+                <div className="mt-5 flex flex-wrap gap-2.5">
+                  <Link href="/statistics" className="btn-primary">
+                    مشاهده آمار بازار
+                    <ArrowLeft className="h-4 w-4" />
+                  </Link>
+                  <Link href="/statistics?deal_type=sale" className="btn-secondary">
+                    آمار خرید و فروش
+                  </Link>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:col-span-7">
+                {[
+                  {
+                    label: "آگهی فعال",
+                    value: formatNumber(marketStats.summary.active_listings),
+                    hint: `${formatNumber(marketStats.summary.covered_provinces)} استان زیر پوشش`,
+                    icon: <Building2 className="h-5 w-5" />,
+                    tone: "bg-brand-soft text-brand",
+                  },
+                  {
+                    label: "میانگین قیمت هر متر فروش",
+                    value: formatToman(marketStats.summary.avg_sale_psm),
+                    hint: "بر اساس آگهی‌های فروش دارای قیمت",
+                    icon: <TrendingUp className="h-5 w-5" />,
+                    tone: "bg-emerald-100 text-emerald-700",
+                  },
+                  {
+                    label: "میانگین ودیعه",
+                    value: formatToman(marketStats.summary.avg_deposit),
+                    hint: marketStats.summary.avg_monthly_rent
+                      ? `میانگین اجاره ماهانه: ${formatToman(marketStats.summary.avg_monthly_rent)}`
+                      : "بر اساس آگهی‌های رهن و اجاره",
+                    icon: <Wallet className="h-5 w-5" />,
+                    tone: "bg-sky-100 text-sky-700",
+                  },
+                  {
+                    label: "شهرهای دارای آگهی فعال",
+                    value: formatNumber(marketStats.summary.covered_cities),
+                    hint: `${formatNumber(marketStats.summary.covered_districts)} منطقه`,
+                    icon: <MapPin className="h-5 w-5" />,
+                    tone: "bg-amber-100 text-amber-700",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="rounded-2xl border border-white/80 bg-white/90 p-4 shadow-[0_14px_36px_-28px_rgba(16,28,44,0.45)] backdrop-blur"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-xs font-medium leading-5 text-slate-500">{item.label}</p>
+                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.tone}`}>
+                        {item.icon}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-xl font-black tracking-tight text-ink sm:text-2xl">{item.value}</p>
+                    <p className="mt-1.5 text-[11px] text-slate-500">{item.hint}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>

@@ -522,6 +522,140 @@ export interface ConsultationListResponse extends Paginated<ConsultationRequest>
   counts: Record<ConsultationStatus, number>;
 }
 
+export interface StatisticsOption {
+  value: string;
+  label: string;
+  count: number;
+}
+
+export interface StatisticsCityOption {
+  id: number;
+  name: string;
+  slug: string;
+  province: string;
+  listing_count: number;
+}
+
+export interface StatisticsProvinceOption {
+  name: string;
+  listing_count: number;
+}
+
+export interface StatisticsOptions {
+  deal_types: StatisticsOption[];
+  property_types: StatisticsOption[];
+  cities: StatisticsCityOption[];
+  provinces: StatisticsProvinceOption[];
+}
+
+export interface StatisticsSummary {
+  active_listings: number;
+  verified_agencies: number;
+  official_branches: number;
+  covered_cities: number;
+  covered_provinces: number;
+  covered_districts: number;
+  covered_neighborhoods: number;
+  investment_listings: number;
+  featured_listings: number;
+  added_last_30_days: number;
+  average_area: number | null;
+  avg_sale_price: number | null;
+  avg_sale_psm: number | null;
+  avg_deposit: number | null;
+  avg_deposit_psm: number | null;
+  avg_monthly_rent: number | null;
+}
+
+export interface StatisticsMetrics {
+  avg_sale_price: number | null;
+  avg_deposit: number | null;
+  avg_monthly_rent: number | null;
+  avg_sale_psm: number | null;
+  avg_deposit_psm: number | null;
+  avg_area: number | null;
+}
+
+export interface StatisticsBreakdownRow extends StatisticsMetrics {
+  value: string;
+  label: string;
+  count: number;
+  share: number;
+}
+
+export interface StatisticsProvinceRow extends StatisticsMetrics {
+  name: string;
+  listing_count: number;
+  cities_count: number;
+  share: number;
+}
+
+export interface StatisticsCityRow extends StatisticsMetrics {
+  id: number;
+  name: string;
+  slug: string;
+  province: string;
+  listing_count: number;
+  share: number;
+}
+
+export interface StatisticsDistrictRow extends StatisticsMetrics {
+  id: number;
+  number: number;
+  name: string;
+  label: string;
+  slug: string;
+  city_name: string;
+  city_slug: string;
+  listing_count: number;
+  share: number;
+}
+
+export interface StatisticsPriceBand {
+  key: string;
+  label: string;
+  min: number | null;
+  max: number | null;
+  count: number;
+  share: number;
+}
+
+export interface StatisticsPriceDistributionGroup {
+  total: number;
+  bands: StatisticsPriceBand[];
+}
+
+export interface StatisticsTrendPoint {
+  month: string;
+  count: number;
+  sale: number;
+  rent: number;
+  full_mortgage: number;
+}
+
+export interface MarketStatistics {
+  generated_at: string;
+  last_updated: string | null;
+  filters: {
+    deal_type: DealType | null;
+    property_type: PropertyType | null;
+    city: string | null;
+    province: string | null;
+  };
+  options: StatisticsOptions;
+  summary: StatisticsSummary;
+  deal_type_breakdown: StatisticsBreakdownRow[];
+  property_type_breakdown: StatisticsBreakdownRow[];
+  province_breakdown: StatisticsProvinceRow[];
+  city_ranking: StatisticsCityRow[];
+  district_ranking: StatisticsDistrictRow[];
+  price_distribution: {
+    sale_price: StatisticsPriceDistributionGroup;
+    deposit: StatisticsPriceDistributionGroup;
+  };
+  monthly_trend: StatisticsTrendPoint[];
+}
+
 export type SupportCategory =
   | "account"
   | "listing"

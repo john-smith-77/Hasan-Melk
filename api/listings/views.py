@@ -610,6 +610,19 @@ class HomeView(APIView):
         )
 
 
+class MarketStatisticsView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        from listings.statistics import StatisticsFilterError, build_market_statistics
+
+        try:
+            payload = build_market_statistics(request.query_params)
+        except StatisticsFilterError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(payload)
+
+
 class InvestmentOverviewView(APIView):
     permission_classes = [AllowAny]
 

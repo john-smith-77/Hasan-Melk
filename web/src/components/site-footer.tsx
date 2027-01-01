@@ -50,6 +50,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/statistics" className="transition hover:text-brand">
+                آمار بازار مسکن ایران
+              </Link>
+            </li>
+            <li>
               <Link href="/consultation" className="transition hover:text-brand">
                 مشاوره تخصصی ملک
               </Link>

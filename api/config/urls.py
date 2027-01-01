@@ -40,6 +40,7 @@ from listings.views import (
     HomeView,
     InvestmentOverviewView,
     ListingViewSet,
+    MarketStatisticsView,
     SavedSearchViewSet,
 )
 from locations.views import LocationsView
@@ -61,6 +62,7 @@ api_v1 = [
     path("health/", health, name="health"),
     path("home/", HomeView.as_view(), name="home"),
     path("investment/", InvestmentOverviewView.as_view(), name="investment-overview"),
+    path("statistics/", MarketStatisticsView.as_view(), name="market-statistics"),
     path("assistant/", AssistantView.as_view(), name="assistant"),
     path("locations/", LocationsView.as_view(), name="locations"),
     path("dashboard/summary/", DashboardSummaryView.as_view(), name="dashboard-summary"),
