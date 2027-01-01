@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "حسن ملک | خرید، فروش، رهن و اجاره ملک در تهران",
+    name: "حسن ملک | خرید، فروش، رهن و اجاره ملک در سراسر ایران",
     short_name: "حسن ملک",
     description:
-      "پلتفرم خرید، فروش، رهن و اجاره مسکن در تهران؛ آگهی‌های تأییدشده، مشاوران املاک دارای پروانه و قیمت‌های شفاف.",
+      "پلتفرم خرید، فروش، رهن و اجاره مسکن در سراسر ایران؛ آگهی‌های تأییدشده، مشاوران املاک دارای پروانه و قیمت‌های شفاف.",
     id: "/",
     start_url: "/",
     scope: "/",
@@ -40,7 +40,7 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: "جستجوی آگهی‌ها",
         short_name: "جستجو",
-        description: "جستجوی آگهی‌های خرید، فروش، رهن و اجاره در تهران",
+        description: "جستجوی آگهی‌های خرید، فروش، رهن و اجاره در سراسر ایران",
         url: "/search",
         icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
       },

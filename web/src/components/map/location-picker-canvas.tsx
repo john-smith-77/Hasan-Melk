@@ -6,7 +6,7 @@ import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from "r
 
 import "leaflet/dist/leaflet.css";
 
-import { TEHRAN_CENTER } from "@/lib/constants";
+import { DEFAULT_MAP_CENTER } from "@/lib/constants";
 
 const TILE_URL =
   process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -17,6 +17,7 @@ const TILE_ATTRIBUTION =
 export interface LocationPickerCanvasProps {
   latitude: number | null;
   longitude: number | null;
+  center?: [number, number] | null;
   onChange: (lat: number, lng: number) => void;
   height?: number;
 }
@@ -39,31 +40,47 @@ function ClickHandler({ onChange }: { onChange: (lat: number, lng: number) => vo
   return null;
 }
 
-function Recenter({ latitude, longitude }: { latitude: number | null; longitude: number | null }) {
+function Recenter({
+  latitude,
+  longitude,
+  center,
+}: {
+  latitude: number | null;
+  longitude: number | null;
+  center?: [number, number] | null;
+}) {
   const map = useMap();
   useEffect(() => {
     if (latitude !== null && longitude !== null) {
       map.panTo([latitude, longitude], { animate: true, duration: 0.35 });
+      return;
     }
-  }, [latitude, longitude, map]);
+    if (center) {
+      map.panTo(center, { animate: true, duration: 0.35 });
+    }
+  }, [latitude, longitude, center, map]);
   return null;
 }
 
 export default function LocationPickerCanvas({
   latitude,
   longitude,
+  center: centerProp,
   onChange,
   height = 300,
 }: LocationPickerCanvasProps) {
   const hasPoint = latitude !== null && longitude !== null;
-  const center: [number, number] = hasPoint ? [latitude, longitude] : TEHRAN_CENTER;
+  const focusCenter: [number, number] = hasPoint
+    ? [latitude, longitude]
+    : centerProp || DEFAULT_MAP_CENTER;
+  const zoom = hasPoint ? 14 : centerProp ? 11 : 5;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200" style={{ height }}>
-      <MapContainer center={center} zoom={hasPoint ? 14 : 11} className="h-full w-full" scrollWheelZoom>
+      <MapContainer center={focusCenter} zoom={zoom} className="h-full w-full" scrollWheelZoom>
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
         <ClickHandler onChange={onChange} />
-        <Recenter latitude={latitude} longitude={longitude} />
+        <Recenter latitude={latitude} longitude={longitude} center={centerProp} />
         {hasPoint && (
           <>
             <Circle

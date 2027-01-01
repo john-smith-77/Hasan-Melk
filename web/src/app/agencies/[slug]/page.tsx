@@ -162,7 +162,7 @@ export default async function AgencyDetailPage({
               <EmptyState
                 icon={<Store className="h-6 w-6" />}
                 title="در حال حاضر آگهی فعالی از این آژانس وجود ندارد"
-                description="آگهی‌های جدید این آژانس پس از تأیید در این بخش نمایش داده می‌شوند. می‌توانید سایر آگهی‌های تهران را جستجو کنید."
+                description="آگهی‌های جدید این آژانس پس از تأیید در این بخش نمایش داده می‌شوند. می‌توانید سایر آگهی‌های سراسر ایران را جستجو کنید."
                 action={
                   <Link href="/search" className="btn-primary">
                     جستجوی آگهی‌ها

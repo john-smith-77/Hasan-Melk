@@ -97,17 +97,23 @@ export default async function ListingDetailPage({
 
   const price = getListingPrice(listing);
   const isResidential = listing.property_type === "apartment" || listing.property_type === "house";
-  const districtLabel = `منطقه ${formatNumber(listing.district.number)} - ${listing.district.name}`;
+  const districtLabel =
+    listing.city.slug === "tehran"
+      ? `منطقه ${formatNumber(listing.district.number)} - ${listing.district.name}`
+      : listing.district.name;
   const agencyHref = listing.agency
     ? listing.agency.is_own_branch
       ? `/branches/${encodeURIComponent(listing.agency.slug)}`
       : `/agencies/${encodeURIComponent(listing.agency.slug)}`
     : null;
 
-  // Similar listings: same deal type and district first, then same deal type across Tehran.
-  const [districtResult, fallbackResult] = await Promise.all([
+  // Similar listings: same deal type and district first, then same city, then across Iran.
+  const [districtResult, cityResult, fallbackResult] = await Promise.all([
     serverApiOrNull<Paginated<Listing>>(
-      `/listings/?deal_type=${listing.deal_type}&district=${listing.district.id}&page_size=8&ordering=newest`,
+      `/listings/?deal_type=${listing.deal_type}&city=${encodeURIComponent(listing.city.slug)}&district=${listing.district.id}&page_size=8&ordering=newest`,
+    ),
+    serverApiOrNull<Paginated<Listing>>(
+      `/listings/?deal_type=${listing.deal_type}&city=${encodeURIComponent(listing.city.slug)}&page_size=8&ordering=newest`,
     ),
     serverApiOrNull<Paginated<Listing>>(
       `/listings/?deal_type=${listing.deal_type}&page_size=8&ordering=newest`,
@@ -115,7 +121,11 @@ export default async function ListingDetailPage({
   ]);
   const seen = new Set<number>([listing.id]);
   const similar: Listing[] = [];
-  for (const item of [...(districtResult?.results || []), ...(fallbackResult?.results || [])]) {
+  for (const item of [
+    ...(districtResult?.results || []),
+    ...(cityResult?.results || []),
+    ...(fallbackResult?.results || []),
+  ]) {
     if (seen.has(item.id)) continue;
     seen.add(item.id);
     similar.push(item);
@@ -202,8 +212,8 @@ export default async function ListingDetailPage({
     ...(listing.bedrooms !== null && isResidential ? { numberOfBedrooms: listing.bedrooms } : {}),
     address: {
       "@type": "PostalAddress",
-      addressLocality: "تهران",
-      addressRegion: "تهران",
+      addressLocality: listing.city.name,
+      addressRegion: listing.city.province || listing.city.name,
       addressCountry: "IR",
       streetAddress: `${listing.neighborhood?.name || listing.district.name}، ${districtLabel}`,
     },
@@ -422,7 +432,7 @@ export default async function ListingDetailPage({
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
                   <MapPin className="h-3.5 w-3.5 text-brand" />
-                  {listing.neighborhood?.name || listing.district.name}، تهران
+                  {listing.neighborhood?.name || listing.district.name}، {listing.city.name}
                 </span>
               </div>
               {hasCoordinates ? (
@@ -532,7 +542,7 @@ export default async function ListingDetailPage({
               title="آگهی‌های مشابه"
               action={
                 <Link
-                  href={`/search?deal_type=${listing.deal_type}&district=${listing.district.id}`}
+                  href={`/search?deal_type=${listing.deal_type}&city=${encodeURIComponent(listing.city.slug)}&district=${listing.district.id}`}
                   className="btn-secondary"
                 >
                   آگهی‌های بیشتر در این منطقه

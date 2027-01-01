@@ -37,7 +37,7 @@ export function BranchCard({ branch }: { branch: BranchPublic }) {
       </div>
 
       <p className="mt-3 line-clamp-2 min-h-[2.9rem] text-xs leading-6 text-slate-600">
-        {branch.bio || "شعبه رسمی حسن ملک برای خرید، فروش، رهن و اجاره ملک در تهران."}
+        {branch.bio || "شعبه رسمی حسن ملک برای خرید، فروش، رهن و اجاره ملک در سراسر ایران."}
       </p>
 
       {branch.working_hours && (

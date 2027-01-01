@@ -66,7 +66,7 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       title: `${branch.name} | حسن ملک`,
-      description: branch.bio || "شعبه رسمی حسن ملک در تهران",
+      description: branch.bio || `شعبه رسمی حسن ملک در ${branch.city_name}`,
       url: `/branches/${branch.slug}`,
     },
   };
@@ -215,7 +215,7 @@ export default async function BranchDetailPage({
               <EmptyState
                 icon={<Landmark className="h-6 w-6" />}
                 title="در حال حاضر آگهی فعالی از این شعبه منتشر نشده است"
-                description="آگهی‌های جدید این شعبه پس از تأیید در این بخش نمایش داده می‌شوند. برای پیگیری مستقیم با شعبه تماس بگیرید یا سایر آگهی‌های تهران را جستجو کنید."
+                description="آگهی‌های جدید این شعبه پس از تأیید در این بخش نمایش داده می‌شوند. برای پیگیری مستقیم با شعبه تماس بگیرید یا سایر آگهی‌های سراسر ایران را جستجو کنید."
                 action={
                   <div className="flex flex-wrap justify-center gap-2">
                     <a href={`tel:${branch.phone}`} className="btn-primary" dir="ltr">
@@ -250,7 +250,7 @@ export default async function BranchDetailPage({
             <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_14px_36px_-30px_rgba(16,28,44,0.4)]">
               <h3 className="text-sm font-black text-ink">درباره این شعبه</h3>
               <p className="mt-3 text-sm leading-8 text-slate-600">
-                {branch.bio || "شعبه رسمی حسن ملک برای خرید، فروش، رهن و اجاره ملک در تهران."}
+                {branch.bio || "شعبه رسمی حسن ملک برای خرید، فروش، رهن و اجاره ملک در سراسر ایران."}
               </p>
               <dl className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-sm">
                 <div className="flex items-start justify-between gap-3">

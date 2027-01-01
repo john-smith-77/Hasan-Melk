@@ -32,6 +32,7 @@ import {
   PROPERTY_LABEL,
 } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
+import { cityCenter } from "@/lib/locations";
 import {
   EMPTY_FILTERS,
   clearChip,
@@ -53,10 +54,10 @@ interface SearchClientProps {
 }
 
 const PAGE_TITLES: Record<string, string> = {
-  sale: "خرید و فروش ملک در تهران",
-  rent: "رهن و اجاره ملک در تهران",
-  full_mortgage: "رهن کامل ملک در تهران",
-  "": "جستجوی ملک در تهران",
+  sale: "خرید و فروش ملک",
+  rent: "رهن و اجاره ملک",
+  full_mortgage: "رهن کامل ملک",
+  "": "جستجوی ملک",
 };
 
 export function SearchClient({
@@ -106,28 +107,53 @@ export function SearchClient({
     [router],
   );
 
-  const city = locations[0];
-  const districts = city?.districts || [];
-  const district = useMemo(
-    () => districts.find((item) => String(item.id) === filters.district || item.slug === filters.district),
-    [districts, filters.district],
+  const selectedCity = useMemo(
+    () => locations.find((item) => item.slug === filters.city) || null,
+    [locations, filters.city],
   );
-  const neighborhood = useMemo(
-    () =>
-      district?.neighborhoods.find(
-        (item) => String(item.id) === filters.neighborhood || item.slug === filters.neighborhood,
-      ),
-    [district, filters.neighborhood],
-  );
+  const { district, neighborhood, resolvedCity } = useMemo(() => {
+    let city: City | null = selectedCity;
+    let matchedDistrict = null;
+    if (city) {
+      matchedDistrict =
+        city.districts.find(
+          (item) => String(item.id) === filters.district || item.slug === filters.district,
+        ) || null;
+    } else if (filters.district) {
+      for (const item of locations) {
+        const found = item.districts.find(
+          (entry) => String(entry.id) === filters.district || entry.slug === filters.district,
+        );
+        if (found) {
+          city = item;
+          matchedDistrict = found;
+          break;
+        }
+      }
+    }
+    const matchedNeighborhood =
+      matchedDistrict && filters.neighborhood
+        ? matchedDistrict.neighborhoods.find(
+            (item) => String(item.id) === filters.neighborhood || item.slug === filters.neighborhood,
+          ) || null
+        : null;
+    return {
+      resolvedCity: city,
+      district: matchedDistrict,
+      neighborhood: matchedNeighborhood,
+    };
+  }, [locations, selectedCity, filters.district, filters.neighborhood]);
 
   const activeCount = countActiveFilters(filters);
   const allChips = useMemo(() => {
     const chips: { key: string; label: string }[] = [];
+    if (filters.city && resolvedCity) chips.push({ key: "city", label: `شهر: ${resolvedCity.name}` });
     if (district) chips.push({ key: "district", label: district.label });
     if (neighborhood) chips.push({ key: "neighborhood", label: neighborhood.name });
     if (filters.agency) chips.push({ key: "agency", label: "فیلتر آژانس یا شعبه" });
     return [...chips, ...filterChips(filters)];
-  }, [district, neighborhood, filters]);
+  }, [district, neighborhood, resolvedCity, filters]);
+  const mapCenter = useMemo(() => cityCenter(resolvedCity), [resolvedCity]);
 
   const mapItems: MapListingItem[] = useMemo(
     () =>
@@ -184,10 +210,17 @@ export function SearchClient({
       router.push(`/login?next=${encodeURIComponent(nextUrl)}`);
       return;
     }
+    const where = district
+      ? resolvedCity
+        ? `در ${district.name}، ${resolvedCity.name}`
+        : `در ${district.name}`
+      : resolvedCity
+        ? `در ${resolvedCity.name}`
+        : "در سراسر ایران";
     const parts = [
       (filters.deal_type && DEAL_TAB_LABEL[filters.deal_type]) || "جستجوی ملک",
       filters.property_type ? PROPERTY_LABEL[filters.property_type] : "",
-      district ? `در ${district.name}` : "در تهران",
+      where,
     ].filter(Boolean);
     setSaveTitle(parts.join(" "));
     setSaveOpen(true);
@@ -223,7 +256,9 @@ export function SearchClient({
     }
   };
 
-  const title = PAGE_TITLES[filters.deal_type] || PAGE_TITLES[""];
+  const title = `${PAGE_TITLES[filters.deal_type] || PAGE_TITLES[""]} ${
+    resolvedCity ? `در ${resolvedCity.name}` : "در سراسر ایران"
+  }`;
   const showMapPanel = showMap || mobileView === "map";
 
   return (
@@ -252,7 +287,7 @@ export function SearchClient({
                   type="search"
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
-                  placeholder="جستجو در عنوان، محله یا آژانس…"
+                  placeholder="جستجو در عنوان، شهر، محله یا آژانس…"
                   className="input-base !h-11 pr-10"
                   aria-label="جستجوی متنی"
                 />
@@ -443,7 +478,7 @@ export function SearchClient({
                 <EmptyState
                   icon={<Search className="h-6 w-6" />}
                   title="آگهی‌ای با این مشخصات پیدا نشد"
-                  description="فیلترها را تغییر دهید یا محدوده قیمت و منطقه را بازتر در نظر بگیرید. می‌توانید جستجو را ذخیره کنید تا آگهی‌های جدید را بعداً ببینید."
+                  description="فیلترها را تغییر دهید یا شهر، محدوده قیمت و منطقه را بازتر در نظر بگیرید. می‌توانید جستجو را ذخیره کنید تا آگهی‌های جدید را بعداً ببینید."
                   action={
                     <div className="flex flex-wrap justify-center gap-2">
                       <Link href="/search" className="btn-primary">
@@ -518,6 +553,7 @@ export function SearchClient({
                     items={mapItems}
                     selectedId={selectedId}
                     onSelect={handleMapSelect}
+                    center={mapCenter}
                     height="100%"
                   />
                 </div>
@@ -573,11 +609,11 @@ export function SearchClient({
               onChange={(event) => setSaveTitle(event.target.value)}
               className="input-base"
               maxLength={140}
-              placeholder="مثلاً خرید آپارتمان در سعادت‌آباد"
+              placeholder="مثلاً خرید آپارتمان در مشهد"
               autoFocus
             />
             <div className="mt-5 rounded-xl bg-slate-50 px-3.5 py-3 text-xs leading-6 text-slate-500">
-              فیلترهای فعلی (نوع معامله، منطقه، قیمت، متراژ و امکانات) همراه با این جستجو ذخیره می‌شوند.
+              فیلترهای فعلی (شهر، نوع معامله، منطقه، قیمت، متراژ و امکانات) همراه با این جستجو ذخیره می‌شوند.
             </div>
             <div className="mt-5 flex gap-2.5">
               <button type="submit" disabled={saving} className="btn-primary flex-1">

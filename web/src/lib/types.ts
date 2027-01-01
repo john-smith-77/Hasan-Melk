@@ -16,6 +16,7 @@ export interface MiniCity {
   id: number;
   name: string;
   slug: string;
+  province: string;
 }
 
 export interface MiniDistrict {
@@ -162,7 +163,20 @@ export interface TopDistrict {
   id: number;
   number: number;
   name: string;
+  label: string;
   slug: string;
+  city_id: number;
+  city_name: string;
+  city_slug: string;
+  listing_count: number;
+  cover_image: string | null;
+}
+
+export interface TopCity {
+  id: number;
+  name: string;
+  slug: string;
+  province: string;
   listing_count: number;
   cover_image: string | null;
 }
@@ -170,6 +184,7 @@ export interface TopDistrict {
 export interface HomeStats {
   active_listings: number;
   verified_agencies: number;
+  cities: number;
   districts: number;
   neighborhoods: number;
   total_leads: number;
@@ -179,6 +194,7 @@ export interface HomeData {
   featured: Listing[];
   latest: Listing[];
   top_districts: TopDistrict[];
+  top_cities: TopCity[];
   stats: HomeStats;
 }
 

@@ -33,7 +33,8 @@ const EMPTY_HOME: HomeData = {
   featured: [],
   latest: [],
   top_districts: [],
-  stats: { active_listings: 0, verified_agencies: 0, districts: 0, neighborhoods: 0, total_leads: 0 },
+  top_cities: [],
+  stats: { active_listings: 0, verified_agencies: 0, cities: 0, districts: 0, neighborhoods: 0, total_leads: 0 },
 };
 
 export default async function HomePage() {
@@ -45,7 +46,7 @@ export default async function HomePage() {
   const home = (homeResult.status === "fulfilled" && homeResult.value) || EMPTY_HOME;
   const locations = (locationsResult.status === "fulfilled" && locationsResult.value) || { cities: [] };
   const branches = (branchesResult.status === "fulfilled" && branchesResult.value) || [];
-  const { featured, latest, top_districts, stats } = home;
+  const { featured, latest, top_districts, top_cities, stats } = home;
   const heroListing = featured[0] || latest[0];
   const secondListing = featured[1] || latest[1];
   const cities = locations.cities;
@@ -78,10 +79,10 @@ export default async function HomePage() {
             <div className="lg:col-span-7">
               <span className="eyebrow">
                 <Sparkles className="h-3.5 w-3.5" />
-                پلتفرم تخصصی مسکن تهران
+                پلتفرم تخصصی مسکن در سراسر ایران
               </span>
               <h1 className="mt-5 text-balance text-[2rem] font-black leading-[1.35] tracking-tight text-ink sm:text-[2.65rem] lg:text-[3.15rem] lg:leading-[1.3]">
-                خانه‌ی بعدی‌ات را در تهران
+                خانه‌ی بعدی‌ات را در سراسر ایران
                 <br />
                 <span className="relative inline-block text-brand">
                   با خیال راحت پیدا کن
@@ -124,15 +125,15 @@ export default async function HomePage() {
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-slate-200 to-slate-300 text-slate-500">
                     <HomeIcon className="h-14 w-14" />
-                    <span className="text-sm font-semibold">آگهی‌های تهران</span>
+                    <span className="text-sm font-semibold">آگهی‌های سراسر ایران</span>
                   </div>
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
                 <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-2 rounded-2xl bg-white/92 p-3.5 backdrop-blur">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-ink">{heroListing?.title || "ویلای لوکس در شمال تهران"}</p>
+                    <p className="truncate text-sm font-bold text-ink">{heroListing?.title || "خانه‌ای برای هر شهر ایران"}</p>
                     <p className="mt-1 text-xs text-slate-500">
-                      {heroListing?.deal_type_label || "خرید و فروش"} · {heroListing?.district?.name || "تهران"}
+                      {heroListing?.deal_type_label || "خرید و فروش"} · {heroListing?.city?.name || "ایران"}
                     </p>
                   </div>
                   <span className="shrink-0 rounded-xl bg-brand-soft px-3 py-1.5 text-sm font-extrabold text-brand">
@@ -185,10 +186,10 @@ export default async function HomePage() {
 
           <dl className="mt-10 grid grid-cols-2 gap-3 lg:mt-14 lg:grid-cols-4">
             {[
-              { label: "آگهی فعال در تهران", value: stats.active_listings, icon: <Building2 className="h-5 w-5" />, tone: "bg-brand-soft text-brand" },
+              { label: "آگهی فعال در سراسر ایران", value: stats.active_listings, icon: <Building2 className="h-5 w-5" />, tone: "bg-brand-soft text-brand" },
               { label: "آژانس دارای پروانه", value: stats.verified_agencies, icon: <BadgeCheck className="h-5 w-5" />, tone: "bg-emerald-100 text-emerald-700" },
-              { label: "منطقه زیر پوشش", value: stats.districts, icon: <MapPin className="h-5 w-5" />, tone: "bg-sky-100 text-sky-700" },
-              { label: "محله فعال", value: stats.neighborhoods, icon: <Store className="h-5 w-5" />, tone: "bg-amber-100 text-amber-700" },
+              { label: "شهر زیر پوشش", value: stats.cities, icon: <MapPin className="h-5 w-5" />, tone: "bg-sky-100 text-sky-700" },
+              { label: "منطقه زیر پوشش", value: stats.districts, icon: <Store className="h-5 w-5" />, tone: "bg-amber-100 text-amber-700" },
             ].map((item) => (
               <div
                 key={item.label}
@@ -333,12 +334,12 @@ export default async function HomePage() {
                 <div className="mt-3 rounded-2xl border border-white/80 bg-white/90 p-4 text-xs leading-7 text-slate-600 shadow-[0_14px_36px_-28px_rgba(16,28,44,0.45)] backdrop-blur">
                   <span className="flex items-center gap-1.5 font-bold text-ink">
                     <MapPin className="h-4 w-4 text-brand" />
-                    دفتر مرکزی و شعبه‌ها در تهران
+                    دفتر مرکزی و شعبه‌ها در سراسر ایران
                   </span>
                   <p className="mt-1.5">
                     {branches
                       .map((branch) => branch.name.replace(" حسن ملک", ""))
-                      .slice(0, 4)
+                      .slice(0, 6)
                       .join("، ")}
                   </p>
                 </div>
@@ -347,7 +348,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {branches.slice(0, 4).map((branch) => (
+            {branches.slice(0, 8).map((branch) => (
               <BranchCard key={branch.id} branch={branch} />
             ))}
           </div>
@@ -361,7 +362,7 @@ export default async function HomePage() {
             <SectionHeading
               eyebrow="پیشنهاد ویژه"
               title="آگهی‌های ویژه این هفته"
-              subtitle="گزیده‌ای از بهترین فرصت‌های خرید، رهن و اجاره در محله‌های منتخب تهران."
+              subtitle="گزیده‌ای از بهترین فرصت‌های خرید، رهن و اجاره در شهرهای مختلف ایران."
               action={
                 <Link href="/search?featured=1" className="btn-secondary">
                   مشاهده همه آگهی‌های ویژه
@@ -383,7 +384,7 @@ export default async function HomePage() {
         <section className="container-page py-12 lg:py-16">
           <SectionHeading
             eyebrow="تازه‌ها"
-            title="جدیدترین آگهی‌های تهران"
+            title="جدیدترین آگهی‌های سراسر ایران"
             subtitle="آگهی‌هایی که به‌تازگی تأیید و منتشر شده‌اند."
             action={
               <Link href="/search?ordering=newest" className="btn-secondary">
@@ -400,14 +401,67 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* ------------------------------------------------------------ Cities */}
+      {top_cities.length > 0 && (
+        <section className="container-page py-12 lg:py-16">
+          <SectionHeading
+            eyebrow="جستجو در شهرها"
+            title="در کدام شهر ایران دنبال خانه می‌گردید؟"
+            subtitle="آگهی‌های مسکن را در شهرهای مختلف ایران مرور کنید."
+            action={
+              <Link href="/search" className="btn-secondary">
+                مشاهده همه آگهی‌ها
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+            }
+          />
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {top_cities.map((city) => (
+              <Link
+                key={city.id}
+                href={`/search?city=${encodeURIComponent(city.slug)}`}
+                className="group relative block aspect-[16/10] overflow-hidden rounded-2xl bg-slate-200 shadow-[0_16px_36px_-28px_rgba(16,28,44,0.6)]"
+              >
+                {city.cover_image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={city.cover_image}
+                    alt={`آگهی‌های ملک در ${city.name}`}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-300 to-slate-400 text-white/70">
+                    <MapPin className="h-10 w-10" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
+                  <div>
+                    <p className="text-[11px] font-medium text-white/70">{city.province}</p>
+                    <h3 className="mt-0.5 text-base font-black text-white sm:text-lg">{city.name}</h3>
+                    <p className="mt-1 text-xs text-white/75">
+                      {formatNumber(city.listing_count)} آگهی فعال
+                    </p>
+                  </div>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition group-hover:bg-brand">
+                    <ChevronLeft className="h-4 w-4" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ------------------------------------------------------------ Districts */}
       {top_districts.length > 0 && (
         <section className="border-y border-slate-200/70 bg-cream/60 py-12 lg:py-16">
           <div className="container-page">
             <SectionHeading
               eyebrow="محله‌های محبوب"
-              title="در کدام منطقه تهران دنبال خانه می‌گردید؟"
-              subtitle="آگهی‌های فعال را بر اساس منطقه و محله مرور کنید."
+              title="در کدام منطقه دنبال خانه می‌گردید؟"
+              subtitle="آگهی‌های فعال را بر اساس منطقه و محله در شهرهای مختلف ایران مرور کنید."
               action={
                 <Link href="/search" className="btn-secondary">
                   جستجو در همه مناطق
@@ -419,14 +473,14 @@ export default async function HomePage() {
               {top_districts.map((district) => (
                 <Link
                   key={district.id}
-                  href={`/search?district=${district.id}`}
+                  href={`/search?city=${encodeURIComponent(district.city_slug)}&district=${district.id}`}
                   className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-slate-200 shadow-[0_16px_36px_-28px_rgba(16,28,44,0.6)]"
                 >
                   {district.cover_image ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={district.cover_image}
-                      alt={`منطقه ${formatNumber(district.number)} - ${district.name}`}
+                      alt={`${district.label}، ${district.city_name}`}
                       loading="lazy"
                       className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
@@ -438,8 +492,8 @@ export default async function HomePage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
                     <div>
-                      <p className="text-[11px] font-medium text-white/70">منطقه {formatNumber(district.number)}</p>
-                      <h3 className="mt-0.5 text-base font-black text-white sm:text-lg">{district.name}</h3>
+                      <p className="text-[11px] font-medium text-white/70">{district.city_name}</p>
+                      <h3 className="mt-0.5 text-base font-black text-white sm:text-lg">{district.label}</h3>
                       <p className="mt-1 text-xs text-white/75">
                         {formatNumber(district.listing_count)} آگهی فعال
                       </p>

@@ -7,6 +7,7 @@ export interface SearchFilters {
   q: string;
   deal_type: DealType | "";
   property_type: PropertyType | "";
+  city: string;
   district: string;
   neighborhood: string;
   agency: string;
@@ -30,6 +31,7 @@ export const EMPTY_FILTERS: SearchFilters = {
   q: "",
   deal_type: "",
   property_type: "",
+  city: "",
   district: "",
   neighborhood: "",
   agency: "",
@@ -106,6 +108,7 @@ export function parseFiltersFromParams(params: RawSearchParams): SearchFilters {
     q: clean(firstParam(params.q), 120),
     deal_type: dealType,
     property_type: propertyType,
+    city: clean(firstParam(params.city), 80),
     district: clean(firstParam(params.district), 60),
     neighborhood: clean(firstParam(params.neighborhood), 60),
     agency: clean(firstParam(params.agency), 120),
@@ -132,6 +135,7 @@ export function filtersToQuery(filters: SearchFilters, page = 1): string {
     q: filters.q.trim() || null,
     deal_type: filters.deal_type || null,
     property_type: filters.property_type || null,
+    city: filters.city || null,
     district: filters.district || null,
     neighborhood: filters.neighborhood || null,
     agency: filters.agency || null,
@@ -174,6 +178,7 @@ export function countActiveFilters(filters: SearchFilters): number {
   if (filters.q) count += 1;
   if (filters.deal_type) count += 1;
   if (filters.property_type) count += 1;
+  if (filters.city) count += 1;
   if (filters.district) count += 1;
   if (filters.neighborhood) count += 1;
   if (filters.agency) count += 1;
@@ -275,6 +280,11 @@ export function clearChip(filters: SearchFilters, key: string): SearchFilters {
       break;
     case "featured":
       next.featured = false;
+      break;
+    case "city":
+      next.city = "";
+      next.district = "";
+      next.neighborhood = "";
       break;
     case "district":
       next.district = "";

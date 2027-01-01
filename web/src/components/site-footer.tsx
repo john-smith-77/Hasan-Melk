@@ -12,7 +12,7 @@ export function SiteFooter() {
         <div className="lg:col-span-4">
           <Logo />
           <p className="mt-5 max-w-sm text-sm leading-7 text-slate-600">
-            حسن ملک پلتفرم شفاف خرید، فروش، رهن و اجاره مسکن در تهران است؛ با شعب حضوری
+            حسن ملک پلتفرم شفاف خرید، فروش، رهن و اجاره مسکن در سراسر ایران است؛ با شعب حضوری
             رسمی، آگهی‌های تأییدشده، مالکان مستقیم و آژانس‌های دارای پروانه کسب در کنار هم.
           </p>
           <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
@@ -26,7 +26,7 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
             <li>
               <Link href="/search?deal_type=sale" className="transition hover:text-brand">
-                خرید ملک در تهران
+                خرید ملک در سراسر ایران
               </Link>
             </li>
             <li>
@@ -101,7 +101,7 @@ export function SiteFooter() {
             </li>
             <li className="flex items-start gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-              <span>تهران، خیابان ولیعصر، مرکز نوآوری املاک</span>
+              <span>دفتر مرکزی: تهران، خیابان ولیعصر، مرکز نوآوری املاک</span>
             </li>
             <li className="flex items-start gap-2.5">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand" />

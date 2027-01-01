@@ -2,7 +2,7 @@ import type { DealType, ListingStatus, PropertyType } from "./types";
 
 export const SITE_NAME = "حسن ملک";
 export const SITE_DESCRIPTION =
-  "پلتفرم خرید، فروش، رهن و اجاره مسکن در تهران؛ آگهی‌های تأییدشده، مشاوران معتبر و قیمت شفاف.";
+  "پلتفرم خرید، فروش، رهن و اجاره مسکن در سراسر ایران؛ آگهی‌های تأییدشده، مشاوران معتبر و قیمت شفاف.";
 
 export const DEAL_TYPES: { value: DealType; label: string; tab: string; badge: string; description: string }[] = [
   {
@@ -172,6 +172,7 @@ export const VERIFICATION_LEVELS = [
 ];
 
 export const TEHRAN_CENTER: [number, number] = [35.7219, 51.3347];
+export const DEFAULT_MAP_CENTER: [number, number] = [32.4279, 53.688];
 export const LISTING_MAX_IMAGES = 15;
 export const MAX_IMAGE_MB = 8;
 

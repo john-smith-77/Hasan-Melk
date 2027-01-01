@@ -13,9 +13,9 @@ import type { Listing, LocationsResponse, Paginated } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "جستجوی ملک در تهران",
+  title: "جستجوی ملک در سراسر ایران",
   description:
-    "جستجوی پیشرفته آگهی‌های خرید، فروش، رهن و اجاره در تهران؛ فیلتر بر اساس منطقه، قیمت، متراژ و امکانات.",
+    "جستجوی پیشرفته آگهی‌های خرید، فروش، رهن و اجاره در شهرهای ایران؛ فیلتر بر اساس شهر، منطقه، قیمت، متراژ و امکانات.",
 };
 
 const EMPTY_PAGE: Paginated<Listing> = {

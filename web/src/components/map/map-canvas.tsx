@@ -8,7 +8,7 @@ import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from "react-le
 import "leaflet/dist/leaflet.css";
 
 import { listingPath } from "@/lib/listings";
-import { TEHRAN_CENTER } from "@/lib/constants";
+import { DEFAULT_MAP_CENTER } from "@/lib/constants";
 import type { MapListingItem } from "@/lib/map";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +22,7 @@ export interface MapCanvasProps {
   className?: string;
   showApproxCircle?: boolean;
   interactivePopup?: boolean;
+  center?: [number, number] | null;
 }
 
 const TILE_URL =
@@ -87,6 +88,7 @@ export default function MapCanvas({
   className,
   showApproxCircle = false,
   interactivePopup = true,
+  center: centerProp,
 }: MapCanvasProps) {
   const validItems = useMemo(
     () => items.filter((item) => Number.isFinite(item.latitude) && Number.isFinite(item.longitude)),
@@ -94,13 +96,14 @@ export default function MapCanvas({
   );
   const center: [number, number] = validItems.length
     ? [validItems[0].latitude, validItems[0].longitude]
-    : TEHRAN_CENTER;
+    : centerProp || DEFAULT_MAP_CENTER;
+  const initialZoom = validItems.length > 1 ? 11 : validItems.length === 1 ? 13 : centerProp ? 11 : 5;
 
   return (
     <div className={cn("relative overflow-hidden", className)} style={{ height }}>
       <MapContainer
         center={center}
-        zoom={validItems.length > 1 ? 11 : 13}
+        zoom={initialZoom}
         scrollWheelZoom
         className="h-full w-full"
         zoomControl

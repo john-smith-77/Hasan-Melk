@@ -1,8 +1,9 @@
-"""Seed the local database with realistic Tehran demo data.
+"""Seed the local database with realistic Iran-wide demo data.
 
 Usage:
     python manage.py seed_demo           # only if the database is empty
     python manage.py seed_demo --reset   # wipe data (flush) and recreate
+    python manage.py seed_demo --iran    # add all Iran cities and sample non-Tehran data incrementally
 """
 
 import random
@@ -125,8 +126,169 @@ DISTRICTS = [
 ]
 
 
+# Province capitals and major cities across Iran. Each entry is:
+# (name, slug, province, latitude, longitude, [(district_name, [neighborhood_name, ...]), ...])
+# Neighborhood coordinates are generated deterministically around the city center so demo
+# data stays inside Iran without hand-maintaining hundreds of coordinate pairs.
+IRAN_CITIES = [
+    ("مشهد", "mashhad", "خراسان رضوی", 36.2605, 59.6168, [
+        ("منطقه ثامن", ["حرم", "نواب صفوی", "پاستور"]),
+        ("منطقه وکیل‌آباد", ["وکیل‌آباد", "ملک‌آباد", "احمدآباد"]),
+    ]),
+    ("اصفهان", "isfahan", "اصفهان", 32.6546, 51.6680, [
+        ("منطقه مرکزی", ["چهارباغ", "سپاهان", "جلفا"]),
+        ("منطقه شمال", ["مرداویج", "خانه اصفهان", "شهرک نور"]),
+    ]),
+    ("کرج", "karaj", "البرز", 35.8400, 50.9391, [
+        ("منطقه مرکزی", ["عظیمیه", "گوهردشت", "جهانشهر"]),
+        ("منطقه شرق", ["مهرشهر", "کیانمهر", "هفت تیر"]),
+    ]),
+    ("شیراز", "shiraz", "فارس", 29.5918, 52.5837, [
+        ("منطقه مرکزی", ["قصردشت", "معالی‌آباد", "زند"]),
+        ("منطقه غرب", ["فرهنگ‌شهر", "گلدشت", "صدرا"]),
+    ]),
+    ("تبریز", "tabriz", "آذربایجان شرقی", 38.0800, 46.2919, [
+        ("منطقه باغمیشه", ["باغمیشه", "ولیعصر", "ابوریحان"]),
+        ("منطقه مرکز", ["ائل‌گلی", "قره‌آغاج", "منظریه"]),
+    ]),
+    ("قم", "qom", "قم", 34.6401, 50.8764, [
+        ("منطقه مرکزی", ["صبح", "پردیسان", "شیخ‌آباد"]),
+        ("منطقه جنوب", ["جمکران", "شکوهیه", "قنوات"]),
+    ]),
+    ("اهواز", "ahvaz", "خوزستان", 31.3183, 48.6706, [
+        ("منطقه مرکزی", ["کیانپارس", "امانیه", "زیتون کارمندی"]),
+        ("منطقه شرق", ["کوروش", "پادادشهر", "گلستان"]),
+    ]),
+    ("کرمانشاه", "kermanshah", "کرمانشاه", 34.3142, 47.0650, [
+        ("منطقه مرکزی", ["الهیه", "باغ نی", "طاق‌بستان"]),
+        ("منطقه شرق", ["حافظیه", "شریعتی", "مظفری"]),
+    ]),
+    ("ارومیه", "urmia", "آذربایجان غربی", 37.5527, 45.0761, [
+        ("منطقه مرکز", ["استادان", "جهانگیر", "کوی امیر"]),
+        ("منطقه شمال", ["نازلو", "بند", "ارس"]),
+    ]),
+    ("رشت", "rasht", "گیلان", 37.2808, 49.5832, [
+        ("منطقه مرکزی", ["گلسار", "سبزه میدان", "پیربازار"]),
+        ("منطقه شرق", ["منظریه", "آپادانا", "سرخه‌حصاری"]),
+    ]),
+    ("زاهدان", "zahedan", "سیستان و بلوچستان", 29.4963, 60.8629, [
+        ("منطقه مرکزی", ["خیابان شریعتی", "فلسطین", "پاسداران"]),
+        ("منطقه شمال", ["دومک", "کوی امیرالمؤمنین", "باهنر"]),
+    ]),
+    ("همدان", "hamadan", "همدان", 34.7983, 48.5146, [
+        ("منطقه مرکزی", ["مرکز شهر", "بلوار ارم", "بوعلی"]),
+        ("منطقه شرق", ["پردیس", "مفتح", "شهرک مدنی"]),
+    ]),
+    ("کرمان", "kerman", "کرمان", 30.2839, 57.0834, [
+        ("منطقه مرکزی", ["گلزار", "شهرک الغدیر", "سراسیاب"]),
+        ("منطقه غرب", ["هفت‌باغ", "ماهان", "سراسر"]),
+    ]),
+    ("یزد", "yazd", "یزد", 31.8974, 54.3569, [
+        ("منطقه مرکزی", ["صفائیه", "امیرچقماق", "میدان خان"]),
+        ("منطقه شمال", ["آزادشهر", "کوی صنعتی", "شهرک فیروزآباد"]),
+    ]),
+    ("اردبیل", "ardabil", "اردبیل", 38.2498, 48.2933, [
+        ("منطقه مرکزی", ["سرچشمه", "شهرک کارشناسان", "علی‌قاپو"]),
+        ("منطقه غرب", ["میراش", "حسینیه", "ملاباشی"]),
+    ]),
+    ("بندرعباس", "bandar-abbas", "هرمزگان", 27.1832, 56.2666, [
+        ("منطقه مرکزی", ["بلوار ساحلی", "گلشهر", "چهارراه دادگستری"]),
+        ("منطقه شرق", ["نایبند", "شهرک پیامبر اعظم", "چاه‌ستون"]),
+    ]),
+    ("اراک", "arak", "مرکزی", 34.0917, 49.6892, [
+        ("منطقه مرکزی", ["مصلی", "شریعتی", "امیرکبیر"]),
+        ("منطقه جنوب", ["قائم‌مقام", "سنجان", "شهرک ولیعصر"]),
+    ]),
+    ("قزوین", "qazvin", "قزوین", 36.2688, 50.0041, [
+        ("منطقه مرکزی", ["سبزپوشان", "مینودر", "خرم"]),
+        ("منطقه شمال", ["مهرگان", "پردیس", "الوند"]),
+    ]),
+    ("زنجان", "zanjan", "زنجان", 36.6769, 48.4963, [
+        ("منطقه مرکزی", ["سبزه‌میدان", "اعظمیه", "فلسطین"]),
+        ("منطقه شرق", ["گاوازنگ", "شهرک بهمن", "نیما"]),
+    ]),
+    ("سنندج", "sanandaj", "کردستان", 35.3219, 46.9862, [
+        ("منطقه مرکزی", ["آزادی", "شهرک نصر", "تپه حسن‌آباد"]),
+        ("منطقه شرق", ["فرجه", "ملاوی", "بهاران"]),
+    ]),
+    ("خرم‌آباد", "khorramabad", "لرستان", 33.4878, 48.3558, [
+        ("منطقه مرکزی", ["شهرک ارتش", "فلک‌الدین", "مهدیه"]),
+        ("منطقه شرق", ["پلدختر", "کوی مؤحد", "گلستان"]),
+    ]),
+    ("گرگان", "gorgan", "گلستان", 36.8427, 54.4439, [
+        ("منطقه مرکزی", ["میدان وحدت", "گلشهر", "سرو"]),
+        ("منطقه جنوب", ["شهرک الغدیر", "وزینه", "عدالت"]),
+    ]),
+    ("ساری", "sari", "مازندران", 36.5633, 53.0601, [
+        ("منطقه مرکزی", ["میدان ساعت", "خزر", "فرهنگ"]),
+        ("منطقه شمال", ["شهرک پاسداران", "مهدی‌آباد", "تجن"]),
+    ]),
+    ("بجنورد", "bojnord", "خراسان شمالی", 37.4747, 57.3290, [
+        ("منطقه مرکزی", ["فلکه دانشگاه", "اسلامی", "بش‌قارداش"]),
+        ("منطقه شرق", ["شهرک گلستان", "پذیران", "ملک‌آباد"]),
+    ]),
+    ("بیرجند", "birjand", "خراسان جنوبی", 32.8663, 59.2211, [
+        ("منطقه مرکزی", ["چهارراه شهدا", "ابوذر", "مهرشهر"]),
+        ("منطقه شمال", ["باغ‌ستان", "امیرآباد", "معلم"]),
+    ]),
+    ("بوشهر", "bushehr", "بوشهر", 28.9234, 50.8382, [
+        ("منطقه مرکزی", ["بافت قدیم", "ساحلی", "ریشهر"]),
+        ("منطقه شمال", ["عالی‌شهر", "جم", "شیرینو"]),
+    ]),
+    ("ایلام", "ilam", "ایلام", 33.6374, 46.4227, [
+        ("منطقه مرکزی", ["چهارراه رسالت", "سه‌راه مخابرات", "شاهد"]),
+        ("منطقه غرب", ["کوی رزمندگان", "باغ فردوس", "مهدیه"]),
+    ]),
+    ("یاسوج", "yasuj", "کهگیلویه و بویراحمد", 30.6682, 51.5880, [
+        ("منطقه مرکزی", ["بلوار جمهوری", "چهارراه وجل", "میدان جهاد"]),
+        ("منطقه جنوب", ["اکبرآباد", "شهرک نصر", "مادوان"]),
+    ]),
+    ("سمنان", "semnan", "سمنان", 35.5769, 53.3920, [
+        ("منطقه مرکزی", ["میدان امام", "باغشهر", "شهید بهشتی"]),
+        ("منطقه شرق", ["قطب صنعتی", "مهدی‌شهر", "شهرک گلستان"]),
+    ]),
+    ("شهرکرد", "shahrekord", "چهارمحال و بختیاری", 32.3256, 50.8644, [
+        ("منطقه مرکزی", ["میدان انقلاب", "رهک", "شهرک ولیعصر"]),
+        ("منطقه جنوب", ["حافظیه", "چالشتر", "اشکفتک"]),
+    ]),
+    ("کیش", "kish", "هرمزگان", 26.5578, 53.9804, [
+        ("جزیره کیش", ["میرمهنا", "صفین", "نخیل"]),
+    ]),
+    ("قشم", "qeshm", "هرمزگان", 26.9492, 55.9860, [
+        ("جزیره قشم", ["درگهان", "قشم شهر", "رمچاه"]),
+    ]),
+    ("کاشان", "kashan", "اصفهان", 33.9831, 51.4364, [
+        ("منطقه مرکزی", ["بازار", "فین", "طاهرآباد"]),
+        ("منطقه شمال", ["راوه", "برزک", "شهرک امام"]),
+    ]),
+    ("نیشابور", "neyshabur", "خراسان رضوی", 36.2133, 58.7957, [
+        ("منطقه مرکزی", ["مرکز شهر", "باغ ملی", "عطار"]),
+        ("منطقه شرق", ["شهرک نور", "فیروزه", "چکنه"]),
+    ]),
+    ("چالوس", "chalus", "مازندران", 36.6544, 51.4215, [
+        ("منطقه مرکزی", ["چالوس نو", "ساحل", "هچیرود"]),
+        ("منطقه غرب", ["نمک‌آبرود", "مرزن‌آباد", "کلاردشت"]),
+    ]),
+    ("بابلسر", "babolsar", "مازندران", 36.7025, 52.6628, [
+        ("منطقه مرکزی", ["بازار", "ساحل", "دانشگاه"]),
+        ("منطقه شرق", ["بهنمیر", "کله‌بست", "دریاسر"]),
+    ]),
+    ("رامسر", "ramsar", "مازندران", 36.9036, 50.6584, [
+        ("منطقه مرکزی", ["ساحل", "بازار", "کتی‌سر"]),
+        ("منطقه کوهستان", ["جواهرده", "دالخانی", "سخت‌سر"]),
+    ]),
+    ("ورامین", "varamin", "تهران", 35.3241, 51.6458, [
+        ("منطقه مرکزی", ["مرکز شهر", "شهرک شهید بهشتی", "یوسف‌رضا"]),
+        ("منطقه جنوب", ["قرچک", "جوادآباد", "پیشوا"]),
+    ]),
+]
+
+DISTRICT_OFFSETS = [(0.0, 0.0), (0.035, 0.035), (-0.032, -0.028), (0.03, -0.035)]
+HOOD_OFFSETS = [(0.0, 0.0), (0.009, 0.009), (-0.009, 0.007), (0.007, -0.009)]
+
+
 class Command(BaseCommand):
-    help = "Create demo users, Tehran locations, agencies, listings, leads and reports."
+    help = "Create demo users, Iran-wide locations, agencies, listings, leads and reports."
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true", help="Flush the database and media first.")
@@ -135,9 +297,19 @@ class Command(BaseCommand):
             action="store_true",
             help="Add official Hasan Malek branches and their listings to an existing database without resetting it.",
         )
+        parser.add_argument(
+            "--iran",
+            action="store_true",
+            help="Add all Iran cities, sample non-Tehran agencies, branches and listings without resetting.",
+        )
 
     def handle(self, *args, **options):
         if Listing.objects.exists() or User.objects.exists():
+            if options["iran"]:
+                with transaction.atomic():
+                    self._seed_iran_incremental()
+                self.stdout.write(self.style.SUCCESS("Iran-wide locations and sample data seeded successfully."))
+                return
             if options["branches"]:
                 with transaction.atomic():
                     self._seed_branches_incremental()
@@ -147,7 +319,7 @@ class Command(BaseCommand):
             if not options["reset"]:
                 self.stdout.write(
                     self.style.WARNING(
-                        "Database already has data. Use --reset to reseed, or --branches to add official branches."
+                        "Database already has data. Use --reset to reseed, --iran to add Iran-wide demo data, or --branches to add official branches."
                     )
                 )
                 return
@@ -194,6 +366,10 @@ class Command(BaseCommand):
                 )
                 self.neighborhoods[(number, hood_name)] = hood
 
+        # Other Iranian cities (all province capitals + major cities).
+        self._ensure_iran_locations()
+        self._load_location_maps()
+
         # Users
         admin = User.objects.create_superuser(
             phone="09120000000", password="admin12345", full_name="مدیر حسن ملک"
@@ -203,37 +379,15 @@ class Command(BaseCommand):
         buyer2 = User.objects.create_user(phone="09123330000", full_name="حسین مرادی")
         buyer3 = User.objects.create_user(phone="09124440000", full_name="فاطمه نوری")
 
-        # Agencies (owner users + membership)
-        agency_specs = [
-            ("املاک آرین", "09121234567", "آرین محمدی", "TH-88412", "02188776655",
-             "سعادت‌آباد، بلوار دریا، پلاک ۱۲", Agency.Status.VERIFIED,
-             "مشاور املاک تخصصی در غرب تهران با بیش از ۱۲ سال تجربه در خرید، فروش و اجاره املاک مسکونی و تجاری."),
-            ("مشاور املاک کاخ", "09127654321", "سارا کاظمی", "TH-77120", "02122778899",
-             "تجریش، خیابان ولیعصر، نبش کوچه شهیدی", Agency.Status.VERIFIED,
-             "تمرکز بر املاک لوکس شمال تهران؛ از آپارتمان‌های نوساز تا ویلاهای خاص با بازدید کارشناسی."),
-            ("املاک شهر آفتاب", "09123334455", "رضا افشار", "TH-65231", "02177889900",
-             "نارمک، میدان هفت حوض، پلاک ۳", Agency.Status.VERIFIED,
-             "کنار شما در شرق و مرکز تهران؛ ثبت سریع آگهی، مشاوره صادقانه و همراهی تا تحویل کلید."),
-            ("املاک پایتخت", "09125556677", "نگار رستمی", "TH-90345", "02166554433",
-             "ونک، خیابان ملاصدرا، پلاک ۲۱", Agency.Status.PENDING,
-             "مشاور املاک در محدوده ونک و جردن؛ در حال تکمیل مدارک پروانه کسب برای تأیید در حسن ملک."),
+        self.agencies, self.agency_users = self._create_agencies(now, create=True)
+        self.branches = self._create_branches(now)
+
+        specs = [
+            *self._listing_specs(),
+            *self._branch_listing_specs(),
+            *self._iran_listing_specs(),
         ]
-        self.agencies: dict[int, Agency] = {}
-        self.agency_users: dict[int, User] = {}
-        for idx, (name, phone, full_name, license_no, tel, address, status, bio) in enumerate(agency_specs, start=1):
-            user = User.objects.create_user(phone=phone, full_name=full_name)
-            agency = Agency.objects.create(
-                owner=user, name=name, license_number=license_no, city=city, phone=tel,
-                address=address, bio=bio, status=status,
-                verified_at=now - td(days=40 - idx * 5) if status == Agency.Status.VERIFIED else None,
-            )
-            AgencyMember.objects.create(agency=agency, user=user, role=AgencyMember.Role.OWNER)
-            self.agencies[idx] = agency
-            self.agency_users[idx] = user
-
-        self.branches = self._create_branches(city, now)
-
-        for idx, raw in enumerate([*self._listing_specs(), *self._branch_listing_specs()], start=1):
+        for idx, raw in enumerate(specs, start=1):
             self._create_listing(idx, raw, today, now)
 
         self._create_interactions(admin, owner, buyer, buyer2, buyer3, today)
@@ -247,11 +401,139 @@ class Command(BaseCommand):
 
         return slugify(value, allow_unicode=True)
 
+    # --------------------------------------------------------------- locations
+    def _ensure_iran_locations(self):
+        """Create every non-Tehran Iranian city with districts and neighborhoods (idempotent)."""
+        for name, slug, province, lat, lng, districts in IRAN_CITIES:
+            city, _ = City.objects.get_or_create(
+                slug=slug,
+                defaults={
+                    "name": name,
+                    "province": province,
+                    "latitude": Decimal(str(lat)),
+                    "longitude": Decimal(str(lng)),
+                },
+            )
+            for d_idx, (district_name, hoods) in enumerate(districts, start=1):
+                d_off_lat, d_off_lng = DISTRICT_OFFSETS[(d_idx - 1) % len(DISTRICT_OFFSETS)]
+                d_lat = round(lat + d_off_lat, 6)
+                d_lng = round(lng + d_off_lng, 6)
+                d_slug = f"{slug}-{d_idx}"
+                district, _ = District.objects.get_or_create(
+                    city=city,
+                    number=d_idx,
+                    defaults={
+                        "name": district_name,
+                        "slug": d_slug,
+                        "latitude": Decimal(str(d_lat)),
+                        "longitude": Decimal(str(d_lng)),
+                    },
+                )
+                for h_idx, hood_name in enumerate(hoods):
+                    h_off_lat, h_off_lng = HOOD_OFFSETS[h_idx % len(HOOD_OFFSETS)]
+                    h_lat = round(d_lat + h_off_lat, 6)
+                    h_lng = round(d_lng + h_off_lng, 6)
+                    hood_slug = f"{slug}-{d_idx}-{self._slugify(hood_name)}"[:118].strip("-")
+                    Neighborhood.objects.get_or_create(
+                        district=district,
+                        name=hood_name,
+                        defaults={
+                            "slug": hood_slug,
+                            "latitude": Decimal(str(h_lat)),
+                            "longitude": Decimal(str(h_lng)),
+                        },
+                    )
+
+    def _load_location_maps(self):
+        self.cities_by_slug = {city.slug: city for city in City.objects.all()}
+        self.city_districts: dict[str, dict[int, District]] = {}
+        self.city_neighborhoods: dict[tuple[str, int, str], Neighborhood] = {}
+        for district in District.objects.select_related("city"):
+            self.city_districts.setdefault(district.city.slug, {})[district.number] = district
+        for hood in Neighborhood.objects.select_related("district", "district__city"):
+            key = (hood.district.city.slug, hood.district.number, hood.name)
+            self.city_neighborhoods[key] = hood
+
+    def _resolve_location(self, spec):
+        city_slug = spec.get("city", "tehran")
+        number = spec["district"]
+        city = self.cities_by_slug[city_slug]
+        district = self.city_districts[city_slug][number]
+        neighborhood = self.city_neighborhoods[(city_slug, number, spec["hood"])]
+        return city, district, neighborhood
+
+    def _create_agencies(self, now, *, create=False):
+        agencies: dict[int, Agency] = {}
+        users: dict[int, User] = {}
+        for idx, spec in enumerate(self._agency_specs(), start=1):
+            user, user_created = User.objects.get_or_create(
+                phone=spec["phone"], defaults={"full_name": spec["owner"]}
+            )
+            if user_created and not create:
+                # Existing DB may already have this phone for another purpose; still safe to reuse.
+                pass
+            city = self.cities_by_slug[spec.get("city", "tehran")]
+            agency = Agency.objects.filter(name=spec["name"], city=city).first()
+            if agency is None:
+                agency = Agency.objects.create(
+                    owner=user,
+                    name=spec["name"],
+                    license_number=spec["license_no"],
+                    city=city,
+                    phone=spec["tel"],
+                    address=spec["address"],
+                    bio=spec["bio"],
+                    status=spec["status"],
+                    verified_at=now - td(days=max(1, 45 - idx * 5))
+                    if spec["status"] == Agency.Status.VERIFIED
+                    else None,
+                )
+            AgencyMember.objects.get_or_create(
+                agency=agency, user=user, defaults={"role": AgencyMember.Role.OWNER}
+            )
+            agencies[idx] = agency
+            users[idx] = user
+        return agencies, users
+
+    def _agency_specs(self):
+        V = Agency.Status.VERIFIED
+        P = Agency.Status.PENDING
+        return [
+            dict(name="املاک آرین", phone="09121234567", owner="آرین محمدی", license_no="TH-88412",
+                 tel="02188776655", city="tehran", address="سعادت‌آباد، بلوار دریا، پلاک ۱۲", status=V,
+                 bio="مشاور املاک تخصصی در غرب تهران با بیش از ۱۲ سال تجربه در خرید، فروش و اجاره املاک مسکونی و تجاری."),
+            dict(name="مشاور املاک کاخ", phone="09127654321", owner="سارا کاظمی", license_no="TH-77120",
+                 tel="02122778899", city="tehran", address="تجریش، خیابان ولیعصر، نبش کوچه شهیدی", status=V,
+                 bio="تمرکز بر املاک لوکس شمال تهران؛ از آپارتمان‌های نوساز تا ویلاهای خاص با بازدید کارشناسی."),
+            dict(name="املاک شهر آفتاب", phone="09123334455", owner="رضا افشار", license_no="TH-65231",
+                 tel="02177889900", city="tehran", address="نارمک، میدان هفت حوض، پلاک ۳", status=V,
+                 bio="کنار شما در شرق و مرکز تهران؛ ثبت سریع آگهی، مشاوره صادقانه و همراهی تا تحویل کلید."),
+            dict(name="املاک پایتخت", phone="09125556677", owner="نگار رستمی", license_no="TH-90345",
+                 tel="02166554433", city="tehran", address="ونک، خیابان ملاصدرا، پلاک ۲۱", status=P,
+                 bio="مشاور املاک در محدوده ونک و جردن؛ در حال تکمیل مدارک پروانه کسب برای تأیید در حسن ملک."),
+            dict(name="املاک توس مشهد", phone="09151110001", owner="مهدی رضایی", license_no="KH-11001",
+                 tel="05138400001", city="mashhad", address="مشهد، بلوار وکیل‌آباد، نبش دانشجو ۱۰", status=V,
+                 bio="مشاور املاک فعال در مشهد؛ خرید، فروش، رهن و اجاره آپارتمان و ویلا در محدوده وکیل‌آباد و احمدآباد."),
+            dict(name="املاک نقش جهان اصفهان", phone="09131110002", owner="فرشته کریمی", license_no="ES-22002",
+                 tel="03136600002", city="isfahan", address="اصفهان، خیابان چهارباغ بالا، پلاک ۴۴", status=V,
+                 bio="همراه شما برای خرید و اجاره خانه و آپارتمان در اصفهان؛ از بافت تاریخی جلفا تا شهرک‌های نوساز."),
+            dict(name="املاک تخت جمشید شیراز", phone="09171110003", owner="امیر حسینی", license_no="FA-33003",
+                 tel="07136200003", city="shiraz", address="شیراز، بلوار معالی‌آباد، نبش فرهنگ‌شهر", status=V,
+                 bio="مشاور املاک در شیراز با تمرکز بر آپارتمان‌های مسکونی، ویلا و واحدهای تجاری معالی‌آباد و قصردشت."),
+            dict(name="املاک ارگ تبریز", phone="09141110004", owner="لیلا احمدی", license_no="AS-44004",
+                 tel="04133300004", city="tabriz", address="تبریز، باغمیشه، خیابان جدی، پلاک ۱۸", status=V,
+                 bio="مشاور املاک در تبریز؛ خرید، فروش، رهن و اجاره آپارتمان‌های نوساز باغمیشه و ولیعصر."),
+            dict(name="املاک البرز کرج", phone="09101110005", owner="سعید نوری", license_no="AL-55005",
+                 tel="02632700005", city="karaj", address="کرج، عظیمیه، بلوار شریعتی، پلاک ۲۲", status=V,
+                 bio="مشاور املاک در کرج؛ همراهی مطمئن برای خرید، فروش و اجاره خانه در عظیمیه، گوهردشت و مهرشهر."),
+        ]
+
     # ------------------------------------------------------- official branches
     def _branch_specs(self):
         return [
             dict(
                 slug="central-office",
+                city="tehran",
                 name="دفتر مرکزی حسن ملک",
                 license_number="HM-HQ-001",
                 phone="02191000000",
@@ -273,6 +555,7 @@ class Command(BaseCommand):
             ),
             dict(
                 slug="saadat-abad",
+                city="tehran",
                 name="شعبه سعادت‌آباد حسن ملک",
                 license_number="HM-BR-002",
                 phone="02191000001",
@@ -294,6 +577,7 @@ class Command(BaseCommand):
             ),
             dict(
                 slug="tehranpars",
+                city="tehran",
                 name="شعبه تهرانپارس حسن ملک",
                 license_number="HM-BR-003",
                 phone="02191000002",
@@ -315,6 +599,7 @@ class Command(BaseCommand):
             ),
             dict(
                 slug="yousef-abad",
+                city="tehran",
                 name="شعبه یوسف‌آباد حسن ملک",
                 license_number="HM-BR-004",
                 phone="02191000003",
@@ -334,6 +619,90 @@ class Command(BaseCommand):
                 latitude=35.7178,
                 longitude=51.4055,
             ),
+            dict(
+                slug="mashhad-branch",
+                city="mashhad",
+                name="شعبه مشهد حسن ملک",
+                license_number="HM-BR-005",
+                phone="05191000005",
+                address="مشهد، بلوار امامت، نبش کوچه ۱۲، طبقه همکف",
+                bio=(
+                    "شعبه رسمی حسن ملک در مشهد؛ خرید، فروش، رهن کامل و اجاره آپارتمان، خانه و زمین در "
+                    "محدوده وکیل‌آباد، احمدآباد و حرم مطهر با بازدید حضوری و کارشناسی سند."
+                ),
+                working_hours="شنبه تا پنجشنبه ۹ تا ۲۰",
+                services=[
+                    "خرید و فروش آپارتمان و زمین",
+                    "رهن و اجاره",
+                    "رهن کامل",
+                    "کارشناسی و ارزیابی ملک",
+                ],
+                latitude=36.2970,
+                longitude=59.6060,
+            ),
+            dict(
+                slug="isfahan-branch",
+                city="isfahan",
+                name="شعبه اصفهان حسن ملک",
+                license_number="HM-BR-006",
+                phone="03191000006",
+                address="اصفهان، خیابان چهارباغ بالا، پلاک ۸۸",
+                bio=(
+                    "شعبه رسمی حسن ملک در اصفهان؛ همراه مطمئن برای خرید و فروش خانه، آپارتمان و زمین و "
+                    "رهن و اجاره واحدهای مسکونی و تجاری در محدوده چهارباغ، جلفا و مرداویج."
+                ),
+                working_hours="شنبه تا پنجشنبه ۹ تا ۱۹",
+                services=[
+                    "خرید و فروش خانه و زمین",
+                    "رهن و اجاره",
+                    "رهن کامل",
+                    "سرمایه‌گذاری در ملک",
+                ],
+                latitude=32.6360,
+                longitude=51.6600,
+            ),
+            dict(
+                slug="shiraz-branch",
+                city="shiraz",
+                name="شعبه شیراز حسن ملک",
+                license_number="HM-BR-007",
+                phone="07191000007",
+                address="شیراز، بلوار زند، نبش کوچه ۵، پلاک ۲۱",
+                bio=(
+                    "شعبه رسمی حسن ملک در شیراز؛ خرید، فروش، رهن و اجاره آپارتمان و ویلا در محدوده "
+                    "معالی‌آباد، قصردشت و فرهنگ‌شهر با مشاوره مستقیم و بازدید حضوری."
+                ),
+                working_hours="شنبه تا پنجشنبه ۹ تا ۲۰",
+                services=[
+                    "خرید و فروش آپارتمان و ویلا",
+                    "رهن و اجاره",
+                    "رهن کامل",
+                    "بازدید و مشاوره حضوری",
+                ],
+                latitude=29.6100,
+                longitude=52.5400,
+            ),
+            dict(
+                slug="tabriz-branch",
+                city="tabriz",
+                name="شعبه تبریز حسن ملک",
+                license_number="HM-BR-008",
+                phone="04191000008",
+                address="تبریز، خیابان ولیعصر، نبش فلکه بزرگ، پلاک ۹",
+                bio=(
+                    "شعبه رسمی حسن ملک در تبریز؛ خرید و فروش خانه، آپارتمان و زمین و رهن و اجاره "
+                    "واحدهای مسکونی و اداری در باغمیشه، ولیعصر و ائل‌گلی."
+                ),
+                working_hours="شنبه تا پنجشنبه ۹ تا ۱۹",
+                services=[
+                    "خرید و فروش خانه و زمین",
+                    "رهن و اجاره",
+                    "رهن کامل",
+                    "کارشناسی و ارزیابی ملک",
+                ],
+                latitude=38.0700,
+                longitude=46.3000,
+            ),
         ]
 
     def _branch_owner(self):
@@ -345,10 +714,11 @@ class Command(BaseCommand):
             user.save(update_fields=["full_name"])
         return user
 
-    def _create_branches(self, city, now):
+    def _create_branches(self, now):
         owner = self._branch_owner()
         branches: dict[str, Agency] = {}
         for position, spec in enumerate(self._branch_specs(), start=1):
+            city = self.cities_by_slug.get(spec.get("city", "tehran")) or self.cities_by_slug["tehran"]
             defaults = {
                 "owner": owner,
                 "name": spec["name"],
@@ -377,19 +747,32 @@ class Command(BaseCommand):
         self.rng = random.Random(1404)
         now = timezone.now()
         today = timezone.localdate()
-        city = City.objects.filter(slug="tehran").first()
-        if city is None:
+        if City.objects.filter(slug="tehran").first() is None:
             raise RuntimeError("شهر تهران در دیتابیس پیدا نشد. ابتدا seed_demo --reset را اجرا کنید.")
-        self.districts = {item.number: item for item in District.objects.filter(city=city)}
-        self.neighborhoods = {
-            (hood.district.number, hood.name): hood
-            for hood in Neighborhood.objects.filter(district__city=city).select_related("district")
-        }
-        self.branches = self._create_branches(city, now)
+        self._ensure_iran_locations()
+        self._load_location_maps()
+        self.branches = self._create_branches(now)
         for idx, spec in enumerate(self._branch_listing_specs(), start=1):
             if Listing.objects.filter(title=spec["title"]).exists():
                 continue
             self._create_listing(idx, spec, today, now)
+
+    def _seed_iran_incremental(self):
+        """Add all Iran cities and non-Tehran demo content without touching existing data."""
+        self.photo_cache = {}
+        self.rng = random.Random(1404)
+        now = timezone.now()
+        today = timezone.localdate()
+        self._ensure_iran_locations()
+        self._load_location_maps()
+        self.agencies, self.agency_users = self._create_agencies(now)
+        self.branches = self._create_branches(now)
+        existing_titles = set(Listing.objects.values_list("title", flat=True))
+        for idx, spec in enumerate(self._iran_listing_specs(), start=1):
+            if spec["title"] in existing_titles:
+                continue
+            self._create_listing(idx, spec, today, now)
+            existing_titles.add(spec["title"])
 
     def _branch_listing_specs(self):
         A = Listing.Status.ACTIVE
@@ -830,28 +1213,266 @@ class Command(BaseCommand):
         ]
         return specs
 
+    def _iran_listing_specs(self):
+        """Sample active listings across major Iranian cities (non-Tehran)."""
+        A = Listing.Status.ACTIVE
+        SALE = Listing.DealType.SALE
+        RENT = Listing.DealType.RENT
+        FULL = Listing.DealType.FULL_MORTGAGE
+        return [
+            # --- مشهد
+            dict(
+                title="آپارتمان ۱۴۰ متری سه‌خوابه در وکیل‌آباد مشهد",
+                deal=SALE, ptype="apartment", city="mashhad", district=2, hood="وکیل‌آباد",
+                area=140, bedrooms=3, floor=5, total=9, year=1400, sale=9_800_000_000,
+                agency=5, photos=[3, 5, 9], flags=(True, True, True, False), verify="license",
+                featured=True, status=A, views=310, days_ago=2,
+                amenities=["لابی", "پارکینگ", "آسانسور", "کمد دیواری"],
+                extra="دسترسی عالی به بلوار وکیل‌آباد و مراکز خرید؛ سند تک‌برگ و آماده انتقال.",
+            ),
+            dict(
+                title="رهن کامل آپارتمان ۱۱۰ متری در احمدآباد مشهد",
+                deal=FULL, ptype="apartment", city="mashhad", district=2, hood="احمدآباد",
+                area=110, bedrooms=2, floor=2, total=5, year=1397, deposit=1_800_000_000,
+                branch="mashhad-branch", photos=[1, 4], flags=(True, True, True, False),
+                verify="document", status=A, views=198, days_ago=4,
+                amenities=["کمد دیواری", "پکیج", "درب ضد سرقت"],
+                extra="رهن کامل بدون اجاره ماهانه؛ واحد تمیز نزدیک حرم مطهر و خیابان احمدآباد.",
+            ),
+            dict(
+                title="اجاره آپارتمان ۹۵ متری در ملک‌آباد مشهد",
+                deal=RENT, ptype="apartment", city="mashhad", district=2, hood="ملک‌آباد",
+                area=95, bedrooms=2, floor=3, total=6, year=1399, deposit=800_000_000,
+                monthly=25_000_000, agency=5, photos=[6, 2], flags=(True, True, False, False),
+                verify="license", status=A, views=176, days_ago=6,
+                amenities=["پارکینگ", "آسانسور", "پکیج"],
+                extra="مناسب خانواده‌های جوان؛ دسترسی سریع به بزرگراه و مراکز آموزشی.",
+            ),
+            # --- اصفهان
+            dict(
+                title="خانه ۲۲۰ متری با حیاط در جلفا اصفهان",
+                deal=SALE, ptype="house", city="isfahan", district=1, hood="جلفا",
+                area=220, land_area=300, bedrooms=4, year=1393, sale=18_500_000_000,
+                branch="isfahan-branch", photos=[1, 10, 18], flags=(True, True, True, True),
+                verify="document", featured=True, status=A, views=342, days_ago=1,
+                amenities=["حیاط اختصاصی", "پارکینگ", "آلاچیق", "تأسیسات مستقل"],
+                extra="خانه‌ای آرام در بافت تاریخی جلفا با حیاط سبز و دسترسی پیاده به مراکز شهر.",
+            ),
+            dict(
+                title="آپارتمان ۱۳۵ متری نوساز در مرداویج اصفهان",
+                deal=SALE, ptype="apartment", city="isfahan", district=2, hood="مرداویج",
+                area=135, bedrooms=3, floor=4, total=8, year=1402, sale=11_200_000_000,
+                agency=6, photos=[3, 20, 17], flags=(True, True, True, True), verify="license",
+                status=A, views=264, days_ago=3,
+                amenities=["لابی", "آسانسور", "پارکینگ", "سالن ورزش"],
+                extra="برج نوساز با ویو باز و امکانات رفاهی کامل در یکی از بهترین محله‌های اصفهان.",
+            ),
+            dict(
+                title="رهن کامل آپارتمان ۱۰۰ متری در چهارباغ اصفهان",
+                deal=FULL, ptype="apartment", city="isfahan", district=1, hood="چهارباغ",
+                area=100, bedrooms=2, floor=3, total=6, year=1398, deposit=2_000_000_000,
+                branch="isfahan-branch", photos=[4, 6], flags=(True, True, True, False),
+                verify="document", status=A, views=221, days_ago=5,
+                amenities=["کمد دیواری", "پکیج", "دوربین مداربسته"],
+                extra="واحد دوخوابه در نزدیکی چهارباغ بالا؛ مناسب سکونت دائم با دسترسی عالی.",
+            ),
+            # --- شیراز
+            dict(
+                title="آپارتمان ۱۲۵ متری در معالی‌آباد شیراز",
+                deal=SALE, ptype="apartment", city="shiraz", district=1, hood="معالی‌آباد",
+                area=125, bedrooms=3, floor=6, total=10, year=1401, sale=10_500_000_000,
+                agency=7, photos=[5, 3, 19], flags=(True, True, True, True), verify="license",
+                status=A, views=287, days_ago=2,
+                amenities=["لابی", "آسانسور", "پارکینگ", "استخر"],
+                extra="آپارتمان سه‌خوابه با نورگیری عالی در بلوار معالی‌آباد؛ نزدیک مراکز خرید و درمانی.",
+            ),
+            dict(
+                title="خانه ۱۸۰ متری در قصردشت شیراز",
+                deal=RENT, ptype="house", city="shiraz", district=1, hood="قصردشت",
+                area=180, land_area=250, bedrooms=3, year=1395, deposit=1_500_000_000,
+                monthly=45_000_000, branch="shiraz-branch", photos=[1, 4, 10],
+                flags=(True, True, True, True), verify="document", status=A, views=203, days_ago=5,
+                amenities=["حیاط اختصاصی", "پارکینگ", "آلاچیق"],
+                extra="خانه دوبلکس با حیاط اختصاصی در محله قصردشت؛ مناسب خانواده‌های پرجمعیت.",
+            ),
+            dict(
+                title="رهن کامل آپارتمان ۸۵ متری در فرهنگ‌شهر شیراز",
+                deal=FULL, ptype="apartment", city="shiraz", district=2, hood="فرهنگ‌شهر",
+                area=85, bedrooms=2, floor=4, total=7, year=1396, deposit=1_600_000_000,
+                agency=7, photos=[2, 9], flags=(True, True, False, False), verify="license",
+                status=A, views=165, days_ago=7,
+                amenities=["کمد دیواری", "پکیج", "پارکینگ"],
+                extra="واحد شیک و تمیز در فرهنگ‌شهر؛ بدون اجاره ماهانه و آماده تحویل فوری.",
+            ),
+            # --- تبریز
+            dict(
+                title="آپارتمان ۱۵۰ متری در باغمیشه تبریز",
+                deal=SALE, ptype="apartment", city="tabriz", district=1, hood="باغمیشه",
+                area=150, bedrooms=3, floor=8, total=12, year=1402, sale=12_000_000_000,
+                branch="tabriz-branch", photos=[3, 20, 5], flags=(True, True, True, True),
+                verify="document", status=A, views=298, days_ago=2,
+                amenities=["لابی", "آسانسور", "پارکینگ", "تأسیسات مستقل"],
+                extra="برج نوساز در باغمیشه با نمای شهر؛ دسترسی سریع به مراکز خرید و بزرگراه.",
+            ),
+            dict(
+                title="اجاره آپارتمان ۱۰۰ متری در ولیعصر تبریز",
+                deal=RENT, ptype="apartment", city="tabriz", district=1, hood="ولیعصر",
+                area=100, bedrooms=2, floor=3, total=6, year=1398, deposit=900_000_000,
+                monthly=28_000_000, agency=8, photos=[4, 3], flags=(True, True, True, False),
+                verify="license", status=A, views=184, days_ago=6,
+                amenities=["آسانسور", "پارکینگ", "کمد دیواری"],
+                extra="واحد دوخوابه در خیابان ولیعصر؛ دسترسی آسان به مترو و بازار تبریز.",
+            ),
+            # --- کرج
+            dict(
+                title="آپارتمان ۱۱۰ متری در عظیمیه کرج",
+                deal=SALE, ptype="apartment", city="karaj", district=1, hood="عظیمیه",
+                area=110, bedrooms=2, floor=3, total=5, year=1399, sale=7_500_000_000,
+                agency=9, photos=[5, 9], flags=(True, True, True, False), verify="license",
+                status=A, views=241, days_ago=3,
+                amenities=["آسانسور", "پارکینگ", "انباری"],
+                extra="موقعیت عالی در عظیمیه؛ فاصله کم تا میدان مادر و مراکز خرید.",
+            ),
+            dict(
+                title="رهن کامل آپارتمان ۹۵ متری در گوهردشت کرج",
+                deal=FULL, ptype="apartment", city="karaj", district=1, hood="گوهردشت",
+                area=95, bedrooms=2, floor=2, total=6, year=1395, deposit=1_500_000_000,
+                agency=9, photos=[6, 2], flags=(True, False, True, False), verify="license",
+                status=A, views=157, days_ago=8,
+                amenities=["پکیج", "کمد دیواری"],
+                extra="رهن کامل واحد دوخوابه در گوهردشت؛ محیط آرام و دسترسی مناسب به اتوبان.",
+            ),
+            # --- رشت
+            dict(
+                title="خانه ۲۰۰ متری با حیاط در گلسار رشت",
+                deal=SALE, ptype="house", city="rasht", district=1, hood="گلسار",
+                area=200, land_area=350, bedrooms=3, year=1397, sale=8_200_000_000,
+                owner=True, photos=[1, 10, 18], flags=(True, True, True, True), verify="phone",
+                status=A, views=196, days_ago=4,
+                amenities=["حیاط اختصاصی", "آلاچیق", "پارکینگ"],
+                extra="ویلای دوبلکس با حیاط سبز در گلسار رشت؛ مناسب سکونت دائم یا اقامت تعطیلات.",
+            ),
+            dict(
+                title="اجاره آپارتمان ۸۰ متری در منظریه رشت",
+                deal=RENT, ptype="apartment", city="rasht", district=2, hood="منظریه",
+                area=80, bedrooms=2, floor=2, total=5, year=1394, deposit=600_000_000,
+                monthly=20_000_000, owner=True, photos=[4, 6], flags=(True, False, True, False),
+                verify="phone", status=A, views=143, days_ago=9,
+                amenities=["کمد دیواری", "پکیج"],
+                extra="واحد تمیز نزدیک مراکز آموزشی و بازار؛ مناسب زوج‌های جوان.",
+            ),
+            # --- قم
+            dict(
+                title="آپارتمان ۱۲۰ متری در پردیسان قم",
+                deal=SALE, ptype="apartment", city="qom", district=1, hood="پردیسان",
+                area=120, bedrooms=3, floor=2, total=5, year=1398, sale=6_200_000_000,
+                owner=True, photos=[3, 9, 4], flags=(True, True, True, False), verify="phone",
+                status=A, views=158, days_ago=5,
+                amenities=["آسانسور", "پارکینگ", "کمد دیواری"],
+                extra="آپارتمان سه‌خوابه در پردیسان با دسترسی مناسب به حرم و بزرگراه.",
+            ),
+            dict(
+                title="رهن کامل آپارتمان ۹۰ متری در پردیسان قم",
+                deal=FULL, ptype="apartment", city="qom", district=1, hood="پردیسان",
+                area=90, bedrooms=2, floor=3, total=6, year=1396, deposit=1_200_000_000,
+                owner=True, photos=[6, 2], flags=(True, True, True, False), verify="phone",
+                status=A, views=128, days_ago=10,
+                amenities=["آسانسور", "پارکینگ", "پکیج"],
+                extra="واحد دوخوابه با رهن کامل؛ مناسب طلاب و خانواده‌های ساکن پردیسان.",
+            ),
+            # --- یزد
+            dict(
+                title="خانه سنتی ۱۹۰ متری در صفائیه یزد",
+                deal=SALE, ptype="house", city="yazd", district=1, hood="صفائیه",
+                area=190, land_area=260, bedrooms=3, year=1390, sale=7_000_000_000,
+                owner=True, photos=[10, 1], flags=(True, False, True, True), verify="document",
+                status=A, views=172, days_ago=6,
+                amenities=["حیاط اختصاصی", "تأسیسات مستقل", "پارکینگ"],
+                extra="خانه با معماری اصیل یزدی در صفائیه؛ حیاط مرکزی و دسترسی عالی به مرکز شهر.",
+            ),
+            dict(
+                title="اجاره آپارتمان ۱۱۰ متری در آزادشهر یزد",
+                deal=RENT, ptype="apartment", city="yazd", district=2, hood="آزادشهر",
+                area=110, bedrooms=2, floor=2, total=4, year=1395, deposit=700_000_000,
+                monthly=18_000_000, owner=True, photos=[4, 6], flags=(True, True, True, False),
+                verify="phone", status=A, views=119, days_ago=11,
+                amenities=["پارکینگ", "کمد دیواری", "پکیج"],
+                extra="واحد دوخوابه در آزادشهر یزد؛ نزدیک پارک و مراکز خرید.",
+            ),
+            # --- کیش
+            dict(
+                title="آپارتمان ۹۵ متری رو به دریا در کیش",
+                deal=SALE, ptype="apartment", city="kish", district=1, hood="میرمهنا",
+                area=95, bedrooms=2, floor=7, total=14, year=1401, sale=14_500_000_000,
+                owner=True, photos=[1, 5, 17], flags=(True, True, True, True), verify="document",
+                featured=True, status=A, views=376, days_ago=2,
+                amenities=["لابی", "استخر", "سالن ورزش", "پارکینگ", "تأسیسات مستقل"],
+                extra="واحد رو به دریا در برج لوکس کیش؛ مناسب سرمایه‌گذاری و اقامت تعطیلات.",
+            ),
+            dict(
+                title="رهن کامل آپارتمان ۷۵ متری در صفین کیش",
+                deal=FULL, ptype="apartment", city="kish", district=1, hood="صفین",
+                area=75, bedrooms=1, floor=4, total=10, year=1399, deposit=3_000_000_000,
+                owner=True, photos=[2, 6], flags=(True, True, True, True), verify="phone",
+                status=A, views=164, days_ago=7,
+                amenities=["آسانسور", "پارکینگ", "لابی"],
+                extra="رهن کامل واحد یک‌خوابه نزدیک ساحل صفین؛ مناسب اقامت کوتاه یا بلندمدت.",
+            ),
+            # --- کاشان
+            dict(
+                title="خانه ۲۴۰ متری با حیاط در فین کاشان",
+                deal=SALE, ptype="house", city="kashan", district=1, hood="فین",
+                area=240, land_area=320, bedrooms=4, year=1394, sale=8_500_000_000,
+                owner=True, photos=[1, 10, 18], flags=(True, False, True, True), verify="document",
+                status=A, views=147, days_ago=8,
+                amenities=["حیاط اختصاصی", "آلاچیق", "تأسیسات مستقل"],
+                extra="خانه‌ای جادار در نزدیکی باغ فین کاشان؛ حیاط بزرگ و آرامش کامل.",
+            ),
+            # --- چالوس
+            dict(
+                title="ویلا ۲۵۰ متری جنگلی در چالوس",
+                deal=SALE, ptype="house", city="chalus", district=1, hood="هچیرود",
+                area=250, land_area=500, bedrooms=4, year=1398, sale=16_000_000_000,
+                owner=True, photos=[1, 4, 10], flags=(True, True, True, True), verify="document",
+                featured=True, status=A, views=322, days_ago=3,
+                amenities=["حیاط اختصاصی", "آلاچیق", "پارکینگ", "تأسیسات مستقل"],
+                extra="ویلای جنگلی با چشم‌انداز کوه و جنگل؛ فاصله کم تا ساحل و رودخانه.",
+            ),
+            # --- بندرعباس
+            dict(
+                title="آپارتمان ۱۳۰ متری در گلشهر بندرعباس",
+                deal=SALE, ptype="apartment", city="bandar-abbas", district=1, hood="گلشهر",
+                area=130, bedrooms=3, floor=3, total=7, year=1399, sale=5_900_000_000,
+                owner=True, photos=[3, 5], flags=(True, True, True, False), verify="phone",
+                status=A, views=133, days_ago=9,
+                amenities=["آسانسور", "پارکینگ", "پکیج"],
+                extra="واحد سه‌خوابه در گلشهر؛ دسترسی سریع به بندر و مراکز تجاری.",
+            ),
+        ]
+
     def _description_for(self, spec, neighborhood, district) -> str:
         if spec.get("status") == Listing.Status.DRAFT:
             return ""
         area = spec["area"]
         ptype = spec["ptype"]
+        city_name = district.city.name if district.city.slug != "tehran" else ""
+        location = f"{neighborhood.name}، {district.name}" + (f"، {city_name}" if city_name else "")
         if ptype == "land":
-            lead = f"زمین {area} متری در {neighborhood.name}، {district.name} با موقعیت دسترسی مناسب."
+            lead = f"زمین {area} متری در {location} با موقعیت دسترسی مناسب."
         elif ptype == "commercial":
-            lead = f"ملک تجاری {area} متری در {neighborhood.name}، {district.name} با موقعیت تجاری مناسب."
+            lead = f"ملک تجاری {area} متری در {location} با موقعیت تجاری مناسب."
         elif ptype == "office":
-            lead = f"فضای اداری {area} متری در {neighborhood.name}، {district.name} مناسب کسب‌وکارهای کوچک و متوسط."
+            lead = f"فضای اداری {area} متری در {location} مناسب کسب‌وکارهای کوچک و متوسط."
         elif ptype == "house":
-            lead = f"خانه {area} متری در {neighborhood.name}، {district.name} با حیاط و فضای اختصاصی."
+            lead = f"خانه {area} متری در {location} با حیاط و فضای اختصاصی."
         else:
-            lead = f"آپارتمان {area} متری در {neighborhood.name}، {district.name} با دسترسی مناسب به مترو، مراکز خرید و خدمات شهری."
+            lead = f"آپارتمان {area} متری در {location} با دسترسی مناسب به مترو، مراکز خرید و خدمات شهری."
         extra = spec.get("extra", "")
         tail = "برای هماهنگی بازدید یا دریافت اطلاعات بیشتر، درخواست خود را از طریق همین صفحه ثبت کنید."
         return f"{lead} {extra} {tail}".strip()
 
     def _create_listing(self, idx, spec, today, now):
-        district = self.districts[spec["district"]]
-        neighborhood = self.neighborhoods[(spec["district"], spec["hood"])]
+        city, district, neighborhood = self._resolve_location(spec)
         agency = None
         if spec.get("branch"):
             agency = self.branches[spec["branch"]]
@@ -890,7 +1511,7 @@ class Command(BaseCommand):
             property_type=spec["ptype"],
             owner=owner,
             agency=agency,
-            city=district.city,
+            city=city,
             district=district,
             neighborhood=neighborhood,
             address=f"{neighborhood.name}، نزدیک خیابان اصلی" if has_coords else "",

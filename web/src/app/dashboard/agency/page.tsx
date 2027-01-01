@@ -25,6 +25,7 @@ import { ButtonSpinner } from "@/components/dashboard/button-spinner";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { apiFetch, extractErrorMessages } from "@/lib/api";
 import { formatDateFa } from "@/lib/format";
+import { groupCitiesByProvince } from "@/lib/locations";
 import type { AgencyMe, City, LocationsResponse, MyAgencyResponse } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -139,7 +140,7 @@ export default function DashboardAgencyPage() {
           bio: myAgency.agency.bio || "",
         });
       } else {
-        setForm({ ...EMPTY_FORM, city: locations.cities[0] ? String(locations.cities[0].id) : "" });
+        setForm({ ...EMPTY_FORM, city: "" });
       }
       setLogoFile(null);
       setLicenseFile(null);
@@ -156,7 +157,7 @@ export default function DashboardAgencyPage() {
     void load();
   }, [load, reloadKey]);
 
-  const cityOptions = useMemo(() => cities, [cities]);
+  const cityGroups = useMemo(() => groupCitiesByProvince(cities), [cities]);
   const canEdit = !agency || role === "owner" || role === "manager";
   const isCreate = agency === null;
 
@@ -445,10 +446,14 @@ export default function DashboardAgencyPage() {
                   aria-invalid={Boolean(fieldErrors.city)}
                 >
                   <option value="">انتخاب شهر…</option>
-                  {cityOptions.map((city) => (
-                    <option key={city.id} value={city.id}>
-                      {city.name} ({city.province})
-                    </option>
+                  {cityGroups.map((group) => (
+                    <optgroup key={group.province} label={group.province}>
+                      {group.cities.map((city) => (
+                        <option key={city.id} value={city.id}>
+                          {city.name}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
                 {fieldErrors.city ? <p className="field-error">{fieldErrors.city}</p> : null}
@@ -491,7 +496,7 @@ export default function DashboardAgencyPage() {
                   value={form.address}
                   onChange={(event) => updateField("address", event.target.value)}
                   className="input-base !pr-10"
-                  placeholder="مثلاً: تهران، سعادت‌آباد، بلوار دریا، پلاک ۱۲"
+                  placeholder="مثلاً: مشهد، بلوار وکیل‌آباد، پلاک ۱۲"
                   maxLength={255}
                 />
               </div>

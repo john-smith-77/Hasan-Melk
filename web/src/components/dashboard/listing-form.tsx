@@ -45,6 +45,7 @@ import {
   STATUS_LABEL,
 } from "@/lib/constants";
 import { formatNumber, formatToman, parseNumberInput } from "@/lib/format";
+import { cityCenter, groupCitiesByProvince } from "@/lib/locations";
 import type {
   City,
   DealType,
@@ -511,8 +512,7 @@ export function ListingForm({ slug }: { slug?: string }) {
         ]);
         if (cancelled) return;
         setCities(locations.cities);
-        const defaultCity = locations.cities[0] ? String(locations.cities[0].id) : "";
-        reset(makeEmptyValues(defaultCity));
+        reset(makeEmptyValues(""));
 
         const agency = myAgency.agency;
         if (agency && agency.status === "verified") {
@@ -542,9 +542,18 @@ export function ListingForm({ slug }: { slug?: string }) {
     () => cities.find((city) => String(city.id) === values.city),
     [cities, values.city],
   );
+  const cityGroups = useMemo(() => groupCitiesByProvince(cities), [cities]);
   const districts: District[] = selectedCity?.districts || [];
   const selectedDistrict = districts.find((district) => String(district.id) === values.district);
   const neighborhoods = selectedDistrict?.neighborhoods || [];
+  const mapCenter = useMemo<[number, number] | null>(() => {
+    if (selectedDistrict?.latitude && selectedDistrict?.longitude) {
+      const lat = Number(selectedDistrict.latitude);
+      const lng = Number(selectedDistrict.longitude);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) return [lat, lng];
+    }
+    return cityCenter(selectedCity);
+  }, [selectedDistrict, selectedCity]);
 
   const amenityOptions = useMemo(() => {
     const merged = [...AMENITY_OPTIONS];
@@ -1216,10 +1225,14 @@ export function ListingForm({ slug }: { slug?: string }) {
                   aria-invalid={Boolean(errors.city)}
                 >
                   <option value="">انتخاب شهر…</option>
-                  {cities.map((city) => (
-                    <option key={city.id} value={String(city.id)}>
-                      {city.name}
-                    </option>
+                  {cityGroups.map((group) => (
+                    <optgroup key={group.province} label={group.province}>
+                      {group.cities.map((city) => (
+                        <option key={city.id} value={String(city.id)}>
+                          {city.name}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
                 {errors.city && <p className="field-error">{errors.city.message}</p>}
@@ -1240,7 +1253,7 @@ export function ListingForm({ slug }: { slug?: string }) {
                   <option value="">انتخاب منطقه…</option>
                   {districts.map((district) => (
                     <option key={district.id} value={String(district.id)}>
-                      {district.label || `منطقه ${district.number} - ${district.name}`}
+                      {district.label || district.name}
                     </option>
                   ))}
                 </select>
@@ -1317,6 +1330,7 @@ export function ListingForm({ slug }: { slug?: string }) {
               <LocationPicker
                 latitude={values.latitude}
                 longitude={values.longitude}
+                center={mapCenter}
                 onChange={handleMapChange}
                 height={320}
               />

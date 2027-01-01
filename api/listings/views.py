@@ -99,6 +99,8 @@ def filter_listing_queryset(qs, params):
         qs = qs.filter(status=listing_status)
     if params.get("city"):
         qs = qs.filter(city__slug=params["city"])
+    if params.get("province"):
+        qs = qs.filter(city__province=params["province"])
     if params.get("district"):
         district = params["district"]
         if str(district).isdigit():
@@ -510,7 +512,15 @@ class HomeView(APIView):
 
         top_districts = []
         district_rows = (
-            public.values("district_id", "district__number", "district__name", "district__slug")
+            public.values(
+                "district_id",
+                "district__number",
+                "district__name",
+                "district__slug",
+                "district__city_id",
+                "district__city__name",
+                "district__city__slug",
+            )
             .annotate(listing_count=Count("id"))
             .order_by("-listing_count")[:8]
         )
@@ -523,12 +533,48 @@ class HomeView(APIView):
             cover = None
             if sample and sample.cover_image:
                 cover = file_url(request, sample.cover_image.image)
+            city_slug = row["district__city__slug"]
+            label = (
+                f"منطقه {row['district__number']} - {row['district__name']}"
+                if city_slug == "tehran"
+                else row["district__name"]
+            )
             top_districts.append(
                 {
                     "id": row["district_id"],
                     "number": row["district__number"],
                     "name": row["district__name"],
+                    "label": label,
                     "slug": row["district__slug"],
+                    "city_id": row["district__city_id"],
+                    "city_name": row["district__city__name"],
+                    "city_slug": city_slug,
+                    "listing_count": row["listing_count"],
+                    "cover_image": cover,
+                }
+            )
+
+        top_cities = []
+        city_rows = (
+            public.values("city_id", "city__name", "city__slug", "city__province")
+            .annotate(listing_count=Count("id"))
+            .order_by("-listing_count")[:8]
+        )
+        for row in city_rows:
+            sample = (
+                annotate_listing_queryset(public.filter(city_id=row["city_id"]), request.user)
+                .order_by("-is_featured", "-published_at")
+                .first()
+            )
+            cover = None
+            if sample and sample.cover_image:
+                cover = file_url(request, sample.cover_image.image)
+            top_cities.append(
+                {
+                    "id": row["city_id"],
+                    "name": row["city__name"],
+                    "slug": row["city__slug"],
+                    "province": row["city__province"],
                     "listing_count": row["listing_count"],
                     "cover_image": cover,
                 }
@@ -539,6 +585,7 @@ class HomeView(APIView):
             "verified_agencies": Agency.objects.filter(
                 status=Agency.Status.VERIFIED, is_own_branch=False
             ).count(),
+            "cities": public.values("city_id").distinct().count(),
             "districts": public.values("district_id").distinct().count(),
             "neighborhoods": public.exclude(neighborhood=None).values("neighborhood_id").distinct().count(),
             "total_leads": Lead.objects.count(),
@@ -549,6 +596,7 @@ class HomeView(APIView):
                 "featured": ListingListSerializer(featured, many=True, context=context).data,
                 "latest": ListingListSerializer(latest, many=True, context=context).data,
                 "top_districts": top_districts,
+                "top_cities": top_cities,
                 "stats": stats,
             }
         )

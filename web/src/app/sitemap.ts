@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { serverApiOrNull } from "@/lib/api";
-import type { AgencyPublic, BranchPublic, Listing, Paginated } from "@/lib/types";
+import type { AgencyPublic, BranchPublic, HomeData, Listing, Paginated } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +56,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
     if (!data.next || page >= data.total_pages) break;
+  }
+
+  // City search pages for cities that currently have active listings.
+  const home = await serverApiOrNull<HomeData>("/home/");
+  if (home) {
+    for (const city of home.top_cities || []) {
+      entries.push({
+        url: absolute(`/search?city=${encodeURIComponent(city.slug)}`),
+        lastModified: new Date(),
+        changeFrequency: "daily",
+        priority: 0.8,
+      });
+    }
   }
 
   // Official Hasan Malek branches.

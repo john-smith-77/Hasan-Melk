@@ -46,8 +46,7 @@ export function locationLabel(
   const parts: string[] = [];
   if (listing.neighborhood?.name) parts.push(listing.neighborhood.name);
   else if (listing.district?.name) parts.push(listing.district.name);
-  if (listing.neighborhood && listing.district?.name) parts.push(`منطقه ${formatNumber(listing.district.number)}`);
-  else if (!listing.neighborhood && listing.city?.name) parts.push(listing.city.name);
+  if (listing.city?.name) parts.push(listing.city.name);
   return parts.join("، ");
 }
 

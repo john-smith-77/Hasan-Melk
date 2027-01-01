@@ -162,7 +162,7 @@ export default function DashboardSavedSearchesPage() {
         <EmptyState
           icon={<Bookmark className="h-6 w-6" />}
           title="هنوز جستجویی ذخیره نکرده‌اید"
-          description="در صفحه جستجو، بعد از انتخاب منطقه، قیمت و امکانات، دکمه «ذخیره جستجو» را بزنید تا فیلترها برای مراجعه بعدی نگه داشته شوند."
+          description="در صفحه جستجو، بعد از انتخاب شهر، منطقه، قیمت و امکانات، دکمه «ذخیره جستجو» را بزنید تا فیلترها برای مراجعه بعدی نگه داشته شوند."
           action={
             <Link href="/search" className="btn-primary">
               <Search className="h-4 w-4" />

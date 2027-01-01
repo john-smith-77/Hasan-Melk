@@ -13,7 +13,7 @@ export default function NotFound() {
           <h1 className="mt-4 text-2xl font-black text-ink">این صفحه پیدا نشد</h1>
           <p className="mt-3 text-sm leading-8 text-slate-600">
             ممکن است آگهی مورد نظر حذف، بایگانی یا منقضی شده باشد یا نشانی صفحه اشتباه وارد شده باشد. می‌توانید از
-            بین آگهی‌های فعال تهران جستجو کنید.
+            بین آگهی‌های فعال سراسر ایران جستجو کنید.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link href="/" className="btn-primary">

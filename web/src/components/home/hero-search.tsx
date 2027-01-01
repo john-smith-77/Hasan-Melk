@@ -1,33 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, MapPin, Search } from "lucide-react";
+import { Building2, Map as MapIcon, MapPin, Search } from "lucide-react";
 
 import { DEAL_TYPES, PROPERTY_TYPES } from "@/lib/constants";
+import { defaultCitySlug, groupCitiesByProvince } from "@/lib/locations";
 import type { City, DealType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function HeroSearch({ cities }: { cities: City[] }) {
   const router = useRouter();
-  const city = cities[0];
-  const districts = city?.districts || [];
+  const [citySlug, setCitySlug] = useState(() => defaultCitySlug(cities));
   const [dealType, setDealType] = useState<DealType>("sale");
   const [district, setDistrict] = useState("");
   const [propertyType, setPropertyType] = useState("");
+
+  const cityGroups = useMemo(() => groupCitiesByProvince(cities), [cities]);
+  const selectedCity = cities.find((item) => item.slug === citySlug) || null;
+  const districts = selectedCity?.districts || [];
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     const params = new URLSearchParams();
     params.set("deal_type", dealType);
+    if (citySlug) params.set("city", citySlug);
     if (district) params.set("district", district);
     if (propertyType) params.set("property_type", propertyType);
     router.push(`/search?${params.toString()}`);
   };
 
-  const popularDistricts = districts.filter((d) =>
-    ["سعادت‌آباد", "ونک", "نارمک", "تهرانپارس", "جنت‌آباد", "یوسف‌آباد"].includes(d.name),
-  );
+  const popularDistricts = districts.slice(0, 4);
 
   return (
     <div className="w-full">
@@ -58,17 +61,43 @@ export function HeroSearch({ cities }: { cities: City[] }) {
           })}
         </div>
 
-        <div className="mt-3 grid gap-2.5 lg:grid-cols-[1.15fr_1fr_auto]">
+        <div className="mt-3 grid gap-2.5 lg:grid-cols-[1fr_1.1fr_1fr_auto]">
           <label className="group relative flex items-center rounded-2xl border border-slate-200 bg-white pr-11 pl-3 transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10">
             <MapPin className="pointer-events-none absolute right-4 h-[18px] w-[18px] text-brand" />
+            <span className="sr-only">انتخاب شهر</span>
+            <select
+              value={citySlug}
+              onChange={(event) => {
+                setCitySlug(event.target.value);
+                setDistrict("");
+              }}
+              className="h-[52px] w-full appearance-none bg-transparent text-sm font-semibold text-ink outline-none"
+              aria-label="شهر"
+            >
+              <option value="">همه شهرهای ایران</option>
+              {cityGroups.map((group) => (
+                <optgroup key={group.province} label={group.province}>
+                  {group.cities.map((item) => (
+                    <option key={item.id} value={item.slug}>
+                      {item.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+
+          <label className="group relative flex items-center rounded-2xl border border-slate-200 bg-white pr-11 pl-3 transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10">
+            <MapIcon className="pointer-events-none absolute right-4 h-[18px] w-[18px] text-brand" />
             <span className="sr-only">انتخاب منطقه</span>
             <select
               value={district}
               onChange={(event) => setDistrict(event.target.value)}
-              className="h-[52px] w-full appearance-none bg-transparent text-sm font-semibold text-ink outline-none"
+              disabled={!selectedCity}
+              className="h-[52px] w-full appearance-none bg-transparent text-sm font-semibold text-ink outline-none disabled:text-slate-400"
               aria-label="منطقه"
             >
-              <option value="">همه مناطق تهران</option>
+              <option value="">{selectedCity ? `همه مناطق ${selectedCity.name}` : "ابتدا شهر را انتخاب کنید"}</option>
               {districts.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.label}
@@ -104,16 +133,29 @@ export function HeroSearch({ cities }: { cities: City[] }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
         <span className="font-medium text-slate-500">جستجوهای پرطرفدار:</span>
-        {popularDistricts.slice(0, 4).map((item) => (
+        {popularDistricts.map((item) => (
           <button
             key={item.id}
             type="button"
-            onClick={() => router.push(`/search?district=${item.id}&deal_type=${dealType}`)}
+            onClick={() =>
+              router.push(
+                `/search?city=${encodeURIComponent(citySlug)}&district=${item.id}&deal_type=${dealType}`,
+              )
+            }
             className="rounded-full border border-slate-200/80 bg-white/70 px-3 py-1.5 font-medium text-slate-600 backdrop-blur transition hover:border-brand/30 hover:text-brand"
           >
             {item.name}
           </button>
         ))}
+        {selectedCity && (
+          <button
+            type="button"
+            onClick={() => router.push(`/search?city=${encodeURIComponent(selectedCity.slug)}`)}
+            className="rounded-full border border-slate-200/80 bg-white/70 px-3 py-1.5 font-medium text-slate-600 backdrop-blur transition hover:border-brand/30 hover:text-brand"
+          >
+            همه آگهی‌های {selectedCity.name}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => router.push(`/search?deal_type=full_mortgage`)}

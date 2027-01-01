@@ -28,9 +28,9 @@ import type { BranchPublic } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "شعب حضوری حسن ملک در تهران",
+  title: "شعب حضوری حسن ملک در سراسر ایران",
   description:
-    "دفتر مرکزی و شعبه‌های رسمی حسن ملک در تهران؛ خرید، فروش، رهن کامل و اجاره خانه، زمین، آپارتمان و ملک تجاری به‌صورت مستقیم و حضوری.",
+    "دفتر مرکزی و شعبه‌های رسمی حسن ملک در شهرهای ایران؛ خرید، فروش، رهن کامل و اجاره خانه، زمین، آپارتمان و ملک تجاری به‌صورت مستقیم و حضوری.",
   alternates: { canonical: "/branches" },
 };
 
@@ -90,7 +90,7 @@ export default async function BranchesPage() {
       <PageHero
         breadcrumb={[{ label: "شعب حضوری" }]}
         eyebrow="نمایندگی‌های رسمی حسن ملک"
-        title="شعب حضوری حسن ملک در تهران"
+        title="شعب حضوری حسن ملک در سراسر ایران"
         description="حسن ملک علاوه بر معرفی آژانس‌های همکار، با دفتر مرکزی و شعبه‌های رسمی خودش مستقیم خانه، زمین، آپارتمان و ملک تجاری می‌فروشد و رهن و اجاره می‌دهد. برای بازدید حضوری، مشاوره یا سپردن ملک خود به شعبه‌ها با ما تماس بگیرید."
       >
         <div className="flex flex-wrap gap-3">
@@ -163,7 +163,7 @@ export default async function BranchesPage() {
               href="/search"
               className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline"
             >
-              جستجو در همه آگهی‌های تهران
+              جستجو در همه آگهی‌های ایران
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </div>
@@ -172,7 +172,7 @@ export default async function BranchesPage() {
             <EmptyState
               icon={<Store className="h-6 w-6" />}
               title="هنوز شعبه رسمی ثبت نشده است"
-              description="شعبه‌های حضوری حسن ملک به‌زودی در این صفحه معرفی می‌شوند. در این مدت می‌توانید آگهی‌های تهران و آژانس‌های همکار را مرور کنید."
+              description="شعبه‌های حضوری حسن ملک به‌زودی در این صفحه معرفی می‌شوند. در این مدت می‌توانید آگهی‌های سراسر ایران و آژانس‌های همکار را مرور کنید."
               action={
                 <div className="flex flex-wrap justify-center gap-2">
                   <Link href="/search" className="btn-primary">
@@ -254,7 +254,7 @@ export default async function BranchesPage() {
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 shrink-0 text-brand" />
-                پوشش سراسر تهران
+                پوشش شهرهای سراسر ایران
               </li>
             </ul>
           </div>

@@ -8,6 +8,7 @@ import {
   EMPTY_FILTERS,
   type SearchFilters,
 } from "@/lib/search";
+import { groupCitiesByProvince } from "@/lib/locations";
 import type { City } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -53,8 +54,12 @@ export function FilterDrawer({ open, onClose, filters, cities, onApply }: Filter
     };
   }, [open, onClose]);
 
-  const city = cities[0];
-  const districts = city?.districts || [];
+  const cityGroups = useMemo(() => groupCitiesByProvince(cities), [cities]);
+  const selectedCity = useMemo(
+    () => cities.find((item) => item.slug === draft.city),
+    [cities, draft.city],
+  );
+  const districts = useMemo(() => selectedCity?.districts || [], [selectedCity]);
   const selectedDistrict = useMemo(
     () => districts.find((item) => String(item.id) === draft.district),
     [districts, draft.district],
@@ -64,6 +69,10 @@ export function FilterDrawer({ open, onClose, filters, cities, onApply }: Filter
   const update = <K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) => {
     setDraft((prev) => {
       const next = { ...prev, [key]: value };
+      if (key === "city") {
+        next.district = "";
+        next.neighborhood = "";
+      }
       if (key === "district") next.neighborhood = "";
       if (key === "deal_type" && value !== prev.deal_type) {
         next.minPriceM = "";
@@ -158,6 +167,29 @@ export function FilterDrawer({ open, onClose, filters, cities, onApply }: Filter
             </select>
           </section>
 
+          <section>
+            <label className="label-base" htmlFor="filter-city">
+              شهر
+            </label>
+            <select
+              id="filter-city"
+              value={draft.city}
+              onChange={(event) => update("city", event.target.value)}
+              className="input-base"
+            >
+              <option value="">همه شهرهای ایران</option>
+              {cityGroups.map((group) => (
+                <optgroup key={group.province} label={group.province}>
+                  {group.cities.map((item) => (
+                    <option key={item.id} value={item.slug}>
+                      {item.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </section>
+
           <section className="grid grid-cols-2 gap-3">
             <div>
               <label className="label-base" htmlFor="filter-district">
@@ -167,9 +199,12 @@ export function FilterDrawer({ open, onClose, filters, cities, onApply }: Filter
                 id="filter-district"
                 value={draft.district}
                 onChange={(event) => update("district", event.target.value)}
+                disabled={!selectedCity}
                 className="input-base"
               >
-                <option value="">همه مناطق تهران</option>
+                <option value="">
+                  {selectedCity ? `همه مناطق ${selectedCity.name}` : "ابتدا شهر را انتخاب کنید"}
+                </option>
                 {districts.map((item) => (
                   <option key={item.id} value={String(item.id)}>
                     {item.label}

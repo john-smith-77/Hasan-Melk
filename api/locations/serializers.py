@@ -18,7 +18,9 @@ class DistrictSerializer(serializers.ModelSerializer):
         fields = ["id", "number", "name", "label", "slug", "latitude", "longitude", "neighborhoods"]
 
     def get_label(self, obj):
-        return f"منطقه {obj.number} - {obj.name}"
+        if obj.city.slug == "tehran":
+            return f"منطقه {obj.number} - {obj.name}"
+        return obj.name
 
 
 class CitySerializer(serializers.ModelSerializer):

@@ -59,7 +59,7 @@ class ListingMediaSerializer(serializers.ModelSerializer):
 class MiniCitySerializer(serializers.ModelSerializer):
     class Meta:
         model = City
-        fields = ["id", "name", "slug"]
+        fields = ["id", "name", "slug", "province"]
 
 
 class MiniDistrictSerializer(serializers.ModelSerializer):

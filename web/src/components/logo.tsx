@@ -54,7 +54,7 @@ export function Logo({
               variant === "light" ? "text-white/60" : "text-slate-500",
             )}
           >
-            همراه هوشمند خانه در تهران
+            همراه هوشمند خانه در سراسر ایران
           </span>
         </span>
       )}
