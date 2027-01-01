@@ -16,6 +16,7 @@ from listings.moderation_views import (
     ModerationAgencyListView,
     ModerationAgencyRejectView,
     ModerationListingApproveView,
+    ModerationListingInvestmentView,
     ModerationListingListView,
     ModerationListingRejectView,
     ModerationReportListView,
@@ -26,6 +27,7 @@ from listings.views import (
     DashboardSummaryView,
     FavoriteListView,
     HomeView,
+    InvestmentOverviewView,
     ListingViewSet,
     SavedSearchViewSet,
 )
@@ -47,6 +49,7 @@ def health(request):
 api_v1 = [
     path("health/", health, name="health"),
     path("home/", HomeView.as_view(), name="home"),
+    path("investment/", InvestmentOverviewView.as_view(), name="investment-overview"),
     path("locations/", LocationsView.as_view(), name="locations"),
     path("dashboard/summary/", DashboardSummaryView.as_view(), name="dashboard-summary"),
     # Auth
@@ -73,6 +76,11 @@ api_v1 = [
         "moderation/listings/<int:pk>/reject/",
         ModerationListingRejectView.as_view(),
         name="moderation-listing-reject",
+    ),
+    path(
+        "moderation/listings/<int:pk>/investment/",
+        ModerationListingInvestmentView.as_view(),
+        name="moderation-listing-investment",
     ),
     path("moderation/agencies/", ModerationAgencyListView.as_view(), name="moderation-agencies"),
     path(

@@ -91,6 +91,10 @@ export interface Listing {
   negotiable: boolean;
   price_per_sqm: number | null;
   is_featured: boolean;
+  is_investment: boolean;
+  investment_price_good: boolean;
+  investment_growth_potential: boolean;
+  investment_note: string;
   is_verified: boolean;
   verification_level: string;
   verification_level_label: string;
@@ -188,6 +192,14 @@ export interface HomeStats {
   districts: number;
   neighborhoods: number;
   total_leads: number;
+  investment_listings: number;
+}
+
+export interface InvestmentOverview {
+  total: number;
+  price_good: number;
+  growth: number;
+  cities_count: number;
 }
 
 export interface HomeData {

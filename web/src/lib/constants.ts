@@ -164,6 +164,19 @@ export const REPORT_REASONS = [
   { value: "other", label: "سایر موارد" },
 ];
 
+export type InvestmentTag = "price" | "growth";
+
+export const INVESTMENT_TAG_OPTIONS: { value: "" | InvestmentTag; label: string }[] = [
+  { value: "", label: "همه فرصت‌ها" },
+  { value: "price", label: "قیمت مناسب" },
+  { value: "growth", label: "پتانسیل رشد قیمت" },
+];
+
+export const INVESTMENT_TAG_LABEL: Record<InvestmentTag, string> = {
+  price: "قیمت مناسب",
+  growth: "پتانسیل رشد قیمت",
+};
+
 export const VERIFICATION_LEVELS = [
   { value: "phone", label: "شماره تأییدشده" },
   { value: "license", label: "پروانه آژانس تأییدشده" },

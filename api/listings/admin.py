@@ -20,10 +20,21 @@ class ListingAdmin(admin.ModelAdmin):
         "monthly_rent",
         "status",
         "is_featured",
+        "is_investment",
         "verification_level",
         "created_at",
     )
-    list_filter = ("status", "deal_type", "property_type", "is_featured", "verification_level", "district")
+    list_filter = (
+        "status",
+        "deal_type",
+        "property_type",
+        "is_featured",
+        "is_investment",
+        "investment_price_good",
+        "investment_growth_potential",
+        "verification_level",
+        "district",
+    )
     search_fields = ("title", "description", "owner__phone", "owner__full_name", "agency__name")
     readonly_fields = ("slug", "views_count", "created_at", "updated_at")
     inlines = [ListingMediaInline]

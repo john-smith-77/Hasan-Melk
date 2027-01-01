@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Sparkles,
   Store,
+  TrendingUp,
   Wallet,
 } from "lucide-react";
 
@@ -34,7 +35,15 @@ const EMPTY_HOME: HomeData = {
   latest: [],
   top_districts: [],
   top_cities: [],
-  stats: { active_listings: 0, verified_agencies: 0, cities: 0, districts: 0, neighborhoods: 0, total_leads: 0 },
+  stats: {
+    active_listings: 0,
+    verified_agencies: 0,
+    cities: 0,
+    districts: 0,
+    neighborhoods: 0,
+    total_leads: 0,
+    investment_listings: 0,
+  },
 };
 
 export default async function HomePage() {
@@ -374,6 +383,45 @@ export default async function HomePage() {
               {featured.slice(0, 6).map((listing) => (
                 <ListingCard key={listing.id} listing={listing} />
               ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ---------------------------------------------------------- Investment */}
+      {(stats.investment_listings || 0) > 0 && (
+        <section className="container-page py-10 lg:py-14">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-emerald-700 via-emerald-800 to-ink p-6 text-white sm:p-8 lg:p-10">
+            <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-emerald-400/25 blur-3xl" />
+            <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-2xl">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold ring-1 ring-white/20">
+                  <TrendingUp className="h-3.5 w-3.5" />
+                  تب سرمایه‌گذاری حسن ملک
+                </span>
+                <h2 className="mt-4 text-2xl font-black leading-[1.5] sm:text-3xl">
+                  ملک‌هایی با قیمت مناسب یا پتانسیل رشد قیمت
+                </h2>
+                <p className="mt-3 text-sm leading-8 text-white/75">
+                  {formatNumber(stats.investment_listings)} فرصت سرمایه‌گذاری منتخب کارشناسان در سراسر ایران؛ هر آگهی با
+                  برچسب «قیمت مناسب» یا «پتانسیل رشد قیمت» و تحلیل کوتاه کارشناسی.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href="/investment"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-black text-emerald-800 transition hover:bg-emerald-50"
+                >
+                  مشاهده فرصت‌های سرمایه‌گذاری
+                  <ArrowLeft className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/investment?investment_tag=price"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-5 py-3 text-sm font-bold text-white ring-1 ring-white/25 transition hover:bg-white/15"
+                >
+                  فقط قیمت‌های مناسب
+                </Link>
+              </div>
             </div>
           </div>
         </section>

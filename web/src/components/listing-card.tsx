@@ -9,6 +9,7 @@ import {
   Sparkles,
   Star,
   Store,
+  TrendingUp,
   Trees,
   Warehouse,
 } from "lucide-react";
@@ -86,6 +87,12 @@ export function ListingCard({
               ویژه
             </Badge>
           )}
+          {listing.is_investment && (
+            <Badge className="bg-emerald-600 text-white shadow-sm">
+              <TrendingUp className="h-3 w-3" />
+              سرمایه‌گذاری
+            </Badge>
+          )}
         </div>
 
         <div className="absolute left-3 top-3 z-20">
@@ -157,6 +164,27 @@ export function ListingCard({
             </span>
           )}
         </div>
+
+        {listing.is_investment && (listing.investment_price_good || listing.investment_growth_potential || listing.investment_note) && (
+          <div className="mt-3">
+            <div className="flex flex-wrap gap-1.5">
+              {listing.investment_price_good && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
+                  قیمت مناسب
+                </span>
+              )}
+              {listing.investment_growth_potential && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 ring-1 ring-amber-200/80">
+                  <TrendingUp className="h-3 w-3" />
+                  پتانسیل رشد قیمت
+                </span>
+              )}
+            </div>
+            {listing.investment_note && (
+              <p className="mt-2 line-clamp-2 text-xs leading-6 text-slate-500">{listing.investment_note}</p>
+            )}
+          </div>
+        )}
 
         <div className="mt-4 flex items-end justify-between gap-2 border-t border-dashed border-slate-200 pt-3.5">
           <div className="min-w-0">

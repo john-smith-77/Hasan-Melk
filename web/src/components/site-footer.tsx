@@ -40,6 +40,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/investment" className="transition hover:text-brand">
+                فرصت‌های سرمایه‌گذاری
+              </Link>
+            </li>
+            <li>
               <Link href="/branches" className="transition hover:text-brand">
                 شعب حضوری حسن ملک
               </Link>

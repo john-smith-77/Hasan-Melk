@@ -154,6 +154,10 @@ class Listing(models.Model):
         "سطح تأیید", max_length=12, choices=VerificationLevel.choices, default=VerificationLevel.NONE
     )
     is_featured = models.BooleanField("آگهی ویژه", default=False, db_index=True)
+    is_investment = models.BooleanField("فرصت سرمایه‌گذاری", default=False, db_index=True)
+    investment_price_good = models.BooleanField("قیمت مناسب برای سرمایه‌گذاری", default=False)
+    investment_growth_potential = models.BooleanField("پتانسیل رشد قیمت", default=False)
+    investment_note = models.CharField("تحلیل سرمایه‌گذاری", max_length=300, blank=True)
     submitted_at = models.DateTimeField("تاریخ ارسال", null=True, blank=True)
     published_at = models.DateTimeField("تاریخ انتشار", null=True, blank=True, db_index=True)
     expires_at = models.DateTimeField("تاریخ انقضا", null=True, blank=True, db_index=True)

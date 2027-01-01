@@ -119,6 +119,13 @@ def filter_listing_queryset(qs, params):
         qs = qs.filter(is_featured=True)
     if truthy(params.get("verified")):
         qs = qs.exclude(verification_level=Listing.VerificationLevel.NONE)
+    if truthy(params.get("investment")):
+        qs = qs.filter(is_investment=True)
+    investment_tag = (params.get("investment_tag") or "").strip().lower()
+    if investment_tag == "price":
+        qs = qs.filter(is_investment=True, investment_price_good=True)
+    elif investment_tag == "growth":
+        qs = qs.filter(is_investment=True, investment_growth_potential=True)
 
     q = (params.get("q") or "").strip()[:120]
     if q:
@@ -589,6 +596,7 @@ class HomeView(APIView):
             "districts": public.values("district_id").distinct().count(),
             "neighborhoods": public.exclude(neighborhood=None).values("neighborhood_id").distinct().count(),
             "total_leads": Lead.objects.count(),
+            "investment_listings": public.filter(is_investment=True).count(),
         }
         context = {"request": request}
         return Response(
@@ -598,6 +606,21 @@ class HomeView(APIView):
                 "top_districts": top_districts,
                 "top_cities": top_cities,
                 "stats": stats,
+            }
+        )
+
+
+class InvestmentOverviewView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        public = public_listings_queryset().filter(is_investment=True)
+        return Response(
+            {
+                "total": public.count(),
+                "price_good": public.filter(investment_price_good=True).count(),
+                "growth": public.filter(investment_growth_potential=True).count(),
+                "cities_count": public.values("city_id").distinct().count(),
             }
         )
 

@@ -73,6 +73,23 @@ def approve_listing(listing: Listing, actor, *, verification_level: str = "", ma
     listing.save()
 
 
+def update_investment_fields(
+    listing: Listing,
+    *,
+    is_investment: bool,
+    price_good: bool = False,
+    growth: bool = False,
+    note: str = "",
+) -> None:
+    """Apply admin-curated investment flags. Tags and note are only kept while enabled."""
+    enabled = bool(is_investment)
+    listing.is_investment = enabled
+    listing.investment_price_good = enabled and bool(price_good)
+    listing.investment_growth_potential = enabled and bool(growth)
+    cleaned_note = (note or "").strip()[:300]
+    listing.investment_note = cleaned_note if enabled else ""
+
+
 def renew_listing(listing: Listing) -> None:
     now = timezone.now()
     listing.status = Listing.Status.ACTIVE

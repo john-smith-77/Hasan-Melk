@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
+  TrendingUp,
   Warehouse,
   X,
 } from "lucide-react";
@@ -297,6 +298,12 @@ export default async function ListingDetailPage({
                     ودیعه {formatNumber(listing.deposit)} تومان + اجاره ماهانه
                   </span>
                 )}
+                {listing.is_investment && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white">
+                    <TrendingUp className="h-3 w-3" />
+                    فرصت سرمایه‌گذاری
+                  </span>
+                )}
                 <VerifiedBadge level={listing.verification_level} label={listing.verification_level_label} />
                 {listing.can_manage && (
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">
@@ -348,6 +355,46 @@ export default async function ListingDetailPage({
                 </div>
               )}
             </section>
+
+            {listing.is_investment && (
+              <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-[0_14px_36px_-30px_rgba(16,28,44,0.4)] sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 text-base font-black text-emerald-900">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white">
+                      <TrendingUp className="h-4 w-4" />
+                    </span>
+                    تحلیل سرمایه‌گذاری حسن ملک
+                  </h2>
+                  <Link
+                    href="/investment"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 transition hover:underline"
+                  >
+                    مشاهده همه فرصت‌ها
+                    <ArrowRight className="h-3.5 w-3.5 rotate-180" />
+                  </Link>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {listing.investment_price_good && (
+                    <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                      قیمت مناسب
+                    </span>
+                  )}
+                  {listing.investment_growth_potential && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-amber-700 ring-1 ring-amber-200">
+                      <TrendingUp className="h-3 w-3" />
+                      پتانسیل رشد قیمت در آینده
+                    </span>
+                  )}
+                </div>
+                <p className="mt-3 text-sm leading-8 text-emerald-950/85">
+                  {listing.investment_note ||
+                    "این آگهی پس از بررسی تیم حسن ملک به‌عنوان فرصت سرمایه‌گذاری انتخاب شده است؛ قیمت آن نسبت به میانگین منطقه مناسب ارزیابی شده یا پتانسیل رشد قیمت در آینده دارد."}
+                </p>
+                <p className="mt-3 rounded-xl bg-white/70 px-3.5 py-2.5 text-[11px] leading-6 text-emerald-900/70 ring-1 ring-emerald-100">
+                  این تحلیل جنبه کارشناسی دارد و تضمین سود یا رشد قیمت نیست. پیش از معامله، ملک را حضوری بازدید کنید و وضعیت سند و قیمت منطقه را شخصاً بررسی کنید.
+                </p>
+              </section>
+            )}
 
             {/* Specs */}
             <section className="rounded-2xl border border-line bg-white p-5 shadow-[0_14px_36px_-30px_rgba(16,28,44,0.4)] sm:p-6">

@@ -18,8 +18,39 @@ from listings.moderation_serializers import (
     ReportAdminSerializer,
 )
 from listings.models import Listing, ModerationLog, Report
-from listings.services import approve_listing
+from listings.services import approve_listing, update_investment_fields
 from listings.views import public_listings_queryset
+
+INVESTMENT_REQUEST_FIELDS = (
+    "is_investment",
+    "investment_price_good",
+    "investment_growth_potential",
+    "investment_note",
+)
+
+
+def _as_bool(value) -> bool:
+    if isinstance(value, str):
+        return value.strip().lower() in {"1", "true", "yes", "on"}
+    return bool(value)
+
+
+def _parse_investment_payload(data):
+    note = str(data.get("investment_note") or "").strip()
+    if len(note) > 300:
+        return None, Response(
+            {"detail": "توضیح سرمایه‌گذاری حداکثر ۳۰۰ حرف است."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    return (
+        {
+            "is_investment": _as_bool(data.get("is_investment")),
+            "price_good": _as_bool(data.get("investment_price_good")),
+            "growth": _as_bool(data.get("investment_growth_potential")),
+            "note": note,
+        },
+        None,
+    )
 
 
 def moderation_listing_queryset():
@@ -92,22 +123,91 @@ class ModerationListingApproveView(APIView):
         make_featured = None
         if "is_featured" in request.data:
             make_featured = bool(request.data.get("is_featured"))
+        investment_payload = None
+        if any(field in request.data for field in INVESTMENT_REQUEST_FIELDS):
+            investment_payload, error = _parse_investment_payload(request.data)
+            if error:
+                return error
         approve_listing(
             listing,
             request.user,
             verification_level=verification_level,
             make_featured=make_featured,
         )
+        if investment_payload is not None:
+            update_investment_fields(listing, **investment_payload)
+            listing.save(
+                update_fields=[
+                    "is_investment",
+                    "investment_price_good",
+                    "investment_growth_potential",
+                    "investment_note",
+                    "updated_at",
+                ]
+            )
         ModerationLog.objects.create(
             listing=listing,
             actor=request.user,
             action="listing_approved",
-            note=f"سطح تأیید: {listing.get_verification_level_display()}",
+            note=(
+                f"سطح تأیید: {listing.get_verification_level_display()}"
+                + (" | فرصت سرمایه‌گذاری" if listing.is_investment else "")
+            ),
         )
         listing = moderation_listing_queryset().get(pk=listing.pk)
         return Response(
             {
                 "detail": "آگهی تأیید و منتشر شد.",
+                "listing": ListingModerationSerializer(listing, context={"request": request}).data,
+            }
+        )
+
+
+class ModerationListingInvestmentView(APIView):
+    permission_classes = [IsAdminUser]
+
+    @transaction.atomic
+    def post(self, request, pk):
+        listing = get_object_or_404(Listing, pk=pk)
+        if listing.status == Listing.Status.ARCHIVED:
+            return Response(
+                {"detail": "آگهی بایگانی‌شده قابل ویرایش نیست."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if "is_investment" not in request.data:
+            return Response(
+                {"detail": "وضعیت نمایش در تب سرمایه‌گذاری را مشخص کنید."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        payload, error = _parse_investment_payload(request.data)
+        if error:
+            return error
+        update_investment_fields(listing, **payload)
+        listing.save(
+            update_fields=[
+                "is_investment",
+                "investment_price_good",
+                "investment_growth_potential",
+                "investment_note",
+                "updated_at",
+            ]
+        )
+        ModerationLog.objects.create(
+            listing=listing,
+            actor=request.user,
+            action="listing_investment_updated",
+            note=(
+                f"سرمایه‌گذاری فعال شد: {listing.investment_note}"
+                if listing.is_investment
+                else "از فهرست سرمایه‌گذاری حذف شد."
+            )[:500],
+        )
+        listing = moderation_listing_queryset().get(pk=listing.pk)
+        return Response(
+            {
+                "detail": "تنظیمات سرمایه‌گذاری ذخیره شد."
+                if listing.is_investment
+                else "آگهی از فهرست سرمایه‌گذاری حذف شد.",
                 "listing": ListingModerationSerializer(listing, context={"request": request}).data,
             }
         )

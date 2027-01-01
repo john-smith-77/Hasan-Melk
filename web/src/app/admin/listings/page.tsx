@@ -18,6 +18,7 @@ import {
   RefreshCw,
   ShieldAlert,
   Star,
+  TrendingUp,
   TriangleAlert,
   UserRound,
   X,
@@ -64,6 +65,92 @@ const TABS: { value: ModerationTab; label: string; tone: "amber" | "rose" | "eme
 
 const EMPTY_COUNTS: ListingCounts = { pending: 0, rejected: 0, active: 0, closed: 0 };
 
+function InvestmentFields({
+  enabled,
+  onEnabledChange,
+  priceGood,
+  onPriceGoodChange,
+  growth,
+  onGrowthChange,
+  note,
+  onNoteChange,
+  noteId,
+}: {
+  enabled: boolean;
+  onEnabledChange: (value: boolean) => void;
+  priceGood: boolean;
+  onPriceGoodChange: (value: boolean) => void;
+  growth: boolean;
+  onGrowthChange: (value: boolean) => void;
+  note: string;
+  onNoteChange: (value: string) => void;
+  noteId: string;
+}) {
+  return (
+    <div className="space-y-3">
+      <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3.5 py-3 text-xs leading-6 text-slate-700">
+        <input
+          type="checkbox"
+          checked={enabled}
+          onChange={(event) => onEnabledChange(event.target.checked)}
+          className="mt-1 h-4 w-4 accent-emerald-600"
+        />
+        <span>
+          <span className="flex items-center gap-1.5 font-bold text-emerald-800">
+            <TrendingUp className="h-3.5 w-3.5" />
+            نمایش در تب «سرمایه‌گذاری»
+          </span>
+          <span className="mt-0.5 block text-slate-500">
+            فقط پس از بررسی کارشناسی فعال کنید؛ آگهی در صفحه سرمایه‌گذاری و صفحه جزئیات آن با تحلیل شما نمایش داده می‌شود.
+          </span>
+        </span>
+      </label>
+      {enabled && (
+        <>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700">
+              <input
+                type="checkbox"
+                checked={priceGood}
+                onChange={(event) => onPriceGoodChange(event.target.checked)}
+                className="h-4 w-4 accent-emerald-600"
+              />
+              قیمت مناسب
+            </label>
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700">
+              <input
+                type="checkbox"
+                checked={growth}
+                onChange={(event) => onGrowthChange(event.target.checked)}
+                className="h-4 w-4 accent-emerald-600"
+              />
+              پتانسیل رشد قیمت
+            </label>
+          </div>
+          <div>
+            <label htmlFor={noteId} className="label-base">
+              تحلیل سرمایه‌گذاری (نمایش عمومی)
+            </label>
+            <textarea
+              id={noteId}
+              value={note}
+              onChange={(event) => onNoteChange(event.target.value)}
+              className="input-base mt-1.5 min-h-20 resize-y text-sm leading-7"
+              placeholder="مثلاً: قیمت هر متر پایین‌تر از میانگین منطقه است و محله در حال توسعه است؛ پتانسیل رشد قیمت و اجاره مناسب دارد."
+              maxLength={300}
+              rows={3}
+            />
+            <div className="mt-1 flex items-center justify-between">
+              <p className="helper-text">حداکثر ۳۰۰ حرف؛ کوتاه و صریح بنویسید.</p>
+              <span className="text-[11px] text-slate-400">{formatNumber(note.length)} / ۳۰۰</span>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function ReviewCardSkeleton() {
   return (
     <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
@@ -93,10 +180,19 @@ export default function AdminListingsPage() {
   const [approveTarget, setApproveTarget] = useState<ListingModeration | null>(null);
   const [approveLevel, setApproveLevel] = useState("phone");
   const [approveFeatured, setApproveFeatured] = useState(false);
+  const [approveInvest, setApproveInvest] = useState(false);
+  const [approvePriceGood, setApprovePriceGood] = useState(false);
+  const [approveGrowth, setApproveGrowth] = useState(false);
+  const [approveNote, setApproveNote] = useState("");
+  const [investTarget, setInvestTarget] = useState<ListingModeration | null>(null);
+  const [investEnabled, setInvestEnabled] = useState(false);
+  const [investPriceGood, setInvestPriceGood] = useState(false);
+  const [investGrowth, setInvestGrowth] = useState(false);
+  const [investNote, setInvestNote] = useState("");
   const [rejectTarget, setRejectTarget] = useState<ListingModeration | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [rejectError, setRejectError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
+  const [busy, setBusy] = useState<"approve" | "reject" | "investment" | null>(null);
 
   const counts = data?.counts || EMPTY_COUNTS;
   const results = data?.results || [];
@@ -110,6 +206,18 @@ export default function AdminListingsPage() {
     setApproveTarget(listing);
     setApproveLevel(listing.agency?.is_verified ? "license" : "phone");
     setApproveFeatured(Boolean(listing.is_featured));
+    setApproveInvest(Boolean(listing.is_investment));
+    setApprovePriceGood(Boolean(listing.investment_price_good));
+    setApproveGrowth(Boolean(listing.investment_growth_potential));
+    setApproveNote(listing.investment_note || "");
+  };
+
+  const openInvestment = (listing: ListingModeration) => {
+    setInvestTarget(listing);
+    setInvestEnabled(Boolean(listing.is_investment));
+    setInvestPriceGood(Boolean(listing.investment_price_good));
+    setInvestGrowth(Boolean(listing.investment_growth_potential));
+    setInvestNote(listing.investment_note || "");
   };
 
   const openReject = (listing: ListingModeration) => {
@@ -131,7 +239,14 @@ export default function AdminListingsPage() {
         `/moderation/listings/${approveTarget.id}/approve/`,
         {
           method: "POST",
-          body: { verification_level: approveLevel, is_featured: approveFeatured },
+          body: {
+            verification_level: approveLevel,
+            is_featured: approveFeatured,
+            is_investment: approveInvest,
+            investment_price_good: approveInvest && approvePriceGood,
+            investment_growth_potential: approveInvest && approveGrowth,
+            investment_note: approveInvest ? approveNote.trim() : "",
+          },
         },
       );
       toast.success(result.detail || "آگهی تأیید و منتشر شد.");
@@ -139,6 +254,32 @@ export default function AdminListingsPage() {
       afterRemoval();
     } catch (err) {
       toast.error(extractErrorMessages(err)[0] || "تأیید آگهی ممکن نشد.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const confirmInvestment = async () => {
+    if (!investTarget || busy) return;
+    setBusy("investment");
+    try {
+      const result = await apiFetch<{ detail: string; listing: ListingModeration }>(
+        `/moderation/listings/${investTarget.id}/investment/`,
+        {
+          method: "POST",
+          body: {
+            is_investment: investEnabled,
+            investment_price_good: investEnabled && investPriceGood,
+            investment_growth_potential: investEnabled && investGrowth,
+            investment_note: investEnabled ? investNote.trim() : "",
+          },
+        },
+      );
+      toast.success(result.detail || "تنظیمات سرمایه‌گذاری ذخیره شد.");
+      setInvestTarget(null);
+      reload();
+    } catch (err) {
+      toast.error(extractErrorMessages(err)[0] || "ذخیره تنظیمات سرمایه‌گذاری ممکن نشد.");
     } finally {
       setBusy(null);
     }
@@ -311,6 +452,14 @@ export default function AdminListingsPage() {
                             <Building2 className="h-3.5 w-3.5" />
                             {listing.agency.name}
                             {listing.agency.is_verified ? " (پروانه تأییدشده)" : " (پروانه تأیید نشده)"}
+                          </span>
+                        )}
+                        {listing.is_investment && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white">
+                            <TrendingUp className="h-3.5 w-3.5" />
+                            سرمایه‌گذاری
+                            {listing.investment_price_good ? " · قیمت مناسب" : ""}
+                            {listing.investment_growth_potential ? " · پتانسیل رشد" : ""}
                           </span>
                         )}
                       </div>
@@ -515,15 +664,26 @@ export default function AdminListingsPage() {
                   {(listing.status === "pending" || listing.status === "active") && (
                     <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3.5">
                       {listing.status === "active" && (
-                        <Link
-                          href={listingPath(listing.slug)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn-ghost border border-slate-200 !py-2 !text-xs !text-slate-600"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          مشاهده صفحه عمومی
-                        </Link>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => openInvestment(listing)}
+                            disabled={busy !== null}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-60"
+                          >
+                            <TrendingUp className="h-4 w-4" />
+                            {listing.is_investment ? "ویرایش سرمایه‌گذاری" : "افزودن به سرمایه‌گذاری"}
+                          </button>
+                          <Link
+                            href={listingPath(listing.slug)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn-ghost border border-slate-200 !py-2 !text-xs !text-slate-600"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            مشاهده صفحه عمومی
+                          </Link>
+                        </>
                       )}
                       {listing.status === "pending" && (
                         <>
@@ -661,7 +821,47 @@ export default function AdminListingsPage() {
                 </span>
               </span>
             </label>
+
+            <InvestmentFields
+              enabled={approveInvest}
+              onEnabledChange={setApproveInvest}
+              priceGood={approvePriceGood}
+              onPriceGoodChange={setApprovePriceGood}
+              growth={approveGrowth}
+              onGrowthChange={setApproveGrowth}
+              note={approveNote}
+              onNoteChange={setApproveNote}
+              noteId="approve-investment-note"
+            />
           </div>
+        )}
+      </ConfirmDialog>
+
+      {/* Investment dialog */}
+      <ConfirmDialog
+        open={investTarget !== null}
+        title="تنظیم فرصت سرمایه‌گذاری"
+        description={`آگهی «${investTarget?.title || ""}» در صورت فعال‌سازی در تب سرمایه‌گذاری نمایش داده می‌شود.`}
+        confirmLabel="ذخیره تنظیمات سرمایه‌گذاری"
+        tone="primary"
+        loading={busy === "investment"}
+        onConfirm={() => void confirmInvestment()}
+        onCancel={() => {
+          if (busy !== "investment") setInvestTarget(null);
+        }}
+      >
+        {investTarget && (
+          <InvestmentFields
+            enabled={investEnabled}
+            onEnabledChange={setInvestEnabled}
+            priceGood={investPriceGood}
+            onPriceGoodChange={setInvestPriceGood}
+            growth={investGrowth}
+            onGrowthChange={setInvestGrowth}
+            note={investNote}
+            onNoteChange={setInvestNote}
+            noteId="investment-note"
+          />
         )}
       </ConfirmDialog>
 

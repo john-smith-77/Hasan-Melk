@@ -302,6 +302,11 @@ class Command(BaseCommand):
             action="store_true",
             help="Add all Iran cities, sample non-Tehran agencies, branches and listings without resetting.",
         )
+        parser.add_argument(
+            "--investments",
+            action="store_true",
+            help="Flag curated investment listings on an existing database without resetting it.",
+        )
 
     def handle(self, *args, **options):
         if Listing.objects.exists() or User.objects.exists():
@@ -316,10 +321,15 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.SUCCESS("Official branches seeded successfully."))
                 self.stdout.write("Branch manager login (OTP): 09120001111")
                 return
+            if options["investments"]:
+                with transaction.atomic():
+                    self._seed_investments_incremental()
+                self.stdout.write(self.style.SUCCESS("Investment listings flagged successfully."))
+                return
             if not options["reset"]:
                 self.stdout.write(
                     self.style.WARNING(
-                        "Database already has data. Use --reset to reseed, --iran to add Iran-wide demo data, or --branches to add official branches."
+                        "Database already has data. Use --reset to reseed, --iran to add Iran-wide demo data, --branches to add official branches, or --investments to flag investment listings."
                     )
                 )
                 return
@@ -774,6 +784,27 @@ class Command(BaseCommand):
             self._create_listing(idx, spec, today, now)
             existing_titles.add(spec["title"])
 
+    def _seed_investments_incremental(self):
+        """Flag existing active listings that are marked as investment opportunities in the specs."""
+        specs = [
+            *self._listing_specs(),
+            *self._branch_listing_specs(),
+            *self._iran_listing_specs(),
+        ]
+        updated = 0
+        for spec in specs:
+            if not spec.get("investment"):
+                continue
+            listing = Listing.objects.filter(title=spec["title"]).first()
+            if not listing:
+                continue
+            fields = self._investment_fields(spec, listing.status)
+            for key, value in fields.items():
+                setattr(listing, key, value)
+            listing.save(update_fields=[*fields.keys(), "updated_at"])
+            updated += 1
+        self.stdout.write(self.style.SUCCESS(f"{updated} listing(s) marked as investment opportunities."))
+
     def _branch_listing_specs(self):
         A = Listing.Status.ACTIVE
         SALE = Listing.DealType.SALE
@@ -802,6 +833,8 @@ class Command(BaseCommand):
                 days_ago=1,
                 document="single_page",
                 amenities=["حیاط اختصاصی", "استخر", "پارکینگ", "آلاچیق", "تأسیسات مستقل"],
+                investment=True, growth=True,
+                investment_note="خانه دوبلکس با زمین ۴۲۰ متری در الهیه؛ محدودیت عرضه و پتانسیل رشد ارزش در بلندمدت.",
                 extra="معامله مستقیم با حسن ملک؛ بازدید حضوری و کارشناسی سند در دفتر مرکزی انجام می‌شود.",
             ),
             dict(
@@ -824,6 +857,8 @@ class Command(BaseCommand):
                 views=512,
                 days_ago=2,
                 amenities=["لابی", "استخر", "سالن ورزش", "پارکینگ", "تأسیسات مستقل"],
+                investment=True, growth=True,
+                investment_note="واحد کلید نخورده در جردن با امکانات کامل؛ مناسب سرمایه‌گذاری میان‌مدت و اجاره لوکس.",
                 extra="کلید نخورده و آماده تحویل؛ دفتر مرکزی حسن ملک مسئول هماهنگی بازدید و قرارداد است.",
             ),
             dict(
@@ -868,6 +903,8 @@ class Command(BaseCommand):
                 days_ago=3,
                 document="single_page",
                 amenities=["سند تک‌برگ", "کاربری ویلایی", "دسترسی از دو خیابان", "مجوز ساخت"],
+                investment=True, price_good=True, growth=True,
+                investment_note="زمین ۱۲۰۰ متری با کاربری ویلایی در شهرک گلستان؛ قیمت هر متر مناسب و پتانسیل رشد منطقه.",
                 extra="موقعیت عالی برای ساخت ویلای شخصی؛ پرونده و سند در شعبه سعادت‌آباد قابل بررسی است.",
             ),
             dict(
@@ -935,6 +972,8 @@ class Command(BaseCommand):
                 days_ago=4,
                 document="single_page",
                 amenities=["سند تک‌برگ", "مجوز ساخت ویلایی", "بر اصلی", "آب و برق"],
+                investment=True, price_good=True, growth=True,
+                investment_note="زمین با مجوز ساخت ویلایی در حکیمیه؛ قیمت ورودی مناسب و رشد ساخت‌وساز در شرق تهران.",
                 extra="فرصت مناسب برای ساخت یا سرمایه‌گذاری در شرق تهران؛ مدارک در شعبه تهرانپارس حسن ملک.",
             ),
             dict(
@@ -1023,6 +1062,8 @@ class Command(BaseCommand):
                 days_ago=3,
                 renovation="renovated",
                 amenities=["درب ضد سرقت", "کمد دیواری", "پکیج", "پارکینگ"],
+                investment=True, price_good=True,
+                investment_note="آپارتمان بازسازی‌شده با قیمت مناسب در یوسف‌آباد؛ مناسب خرید برای اجاره یا فروش مجدد.",
                 extra="بازسازی کامل در سال گذشته؛ فروش مستقیم توسط شعبه یوسف‌آباد حسن ملک.",
             ),
         ]
@@ -1044,6 +1085,8 @@ class Command(BaseCommand):
                  area=145, bedrooms=3, floor=4, total=7, year=1402, sale=22_400_000_000, agency=1, photos=[3, 19, 4],
                  flags=(True, True, True, True), verify="document", featured=True, views=842, days_ago=2,
                  amenities=["لابی", "روفت گاردن", "درب ضد سرقت", "کمد دیواری"],
+                 investment=True, growth=True,
+                 investment_note="نوساز در محله پرمتقاضی سعادت‌آباد با دسترسی عالی؛ مناسب نگهداری میان‌مدت و رشد سرمایه.",
                  extra="نور عالی، ویو باز و دسترسی پنج دقیقه‌ای به میدان سعادت‌آباد از مزایای این واحد است."),
             dict(title="آپارتمان ۲۱۰ متری کلید نخورده با ویو در زعفرانیه", deal=SALE, ptype="apartment", district=1, hood="زعفرانیه",
                  area=210, bedrooms=4, floor=5, total=8, year=1403, sale=54_000_000_000, agency=2, photos=[5, 20, 17],
@@ -1054,6 +1097,8 @@ class Command(BaseCommand):
                  area=95, bedrooms=2, floor=2, total=5, year=1390, sale=12_800_000_000, owner=True, photos=[9, 19],
                  flags=(True, True, True, False), verify="phone", views=487, days_ago=5, renovation="renovated",
                  amenities=["درب ضد سرقت", "کمد دیواری", "پکیج"],
+                 investment=True, price_good=True, growth=True,
+                 investment_note="بازسازی‌شده نزدیک مترو با قیمت هر متر پایین‌تر از میانگین یوسف‌آباد؛ پتانسیل اجاره و رشد قیمت.",
                  extra="بازسازی کامل در سال ۱۴۰۲ شامل کابینت، سرویس بهداشتی و کفپوش انجام شده است."),
             dict(title="آپارتمان ۱۲۰ متری با پارکینگ و انباری در جنت‌آباد", deal=SALE, ptype="apartment", district=5, hood="جنت‌آباد",
                  area=120, bedrooms=3, floor=3, total=6, year=1398, sale=12_300_000_000, agency=1, photos=[4, 3, 19],
@@ -1064,6 +1109,8 @@ class Command(BaseCommand):
                  area=80, bedrooms=2, floor=6, total=10, year=1395, sale=15_200_000_000, agency=2, photos=[3, 17],
                  flags=(True, True, True, False), verify="license", views=531, days_ago=4,
                  amenities=["لابی", "دوربین مداربسته", "کمد دیواری"],
+                 investment=True, growth=True,
+                 investment_note="موقعیت اداری-تجاری ونک با تقاضای بالای اجاره؛ پتانسیل رشد قیمت در میان‌مدت.",
                  extra="دسترسی بسیار خوب به مترو ونک و مراکز خرید؛ مناسب زوج‌های جوان یا سرمایه‌گذاری."),
             dict(title="آپارتمان ۸۸ متری سه‌خوابه در نارمک", deal=SALE, ptype="apartment", district=8, hood="نارمک",
                  area=88, bedrooms=3, floor=1, total=4, year=1388, sale=7_200_000_000, agency=3, photos=[9, 4],
@@ -1074,6 +1121,8 @@ class Command(BaseCommand):
                  area=105, bedrooms=3, floor=2, total=5, year=1403, sale=9_450_000_000, agency=3, photos=[3, 5, 19],
                  flags=(True, True, True, True), verify="license", views=318, days_ago=6, renovation="new",
                  amenities=["لابی", "درب ضد سرقت", "کمد دیواری", "پکیج"],
+                 investment=True, price_good=True,
+                 investment_note="نوساز با قیمت کل مناسب در تهرانپارس؛ گزینه کم‌ریسک برای خرید و اجاره.",
                  extra="ساخت ۱۴۰۳ با مصالح روز؛ امکان بازدید هماهنگ در روزهای کاری و تعطیل."),
             dict(title="آپارتمان ۱۳۰ متری فول‌امکانات با ویو دریاچه در چیتگر", deal=SALE, ptype="apartment", district=22, hood="دریاچه چیتگر",
                  area=130, bedrooms=3, floor=8, total=15, year=1400, sale=12_350_000_000, agency=1, photos=[20, 3, 17],
@@ -1084,11 +1133,15 @@ class Command(BaseCommand):
                  area=70, bedrooms=2, floor=3, total=5, year=1385, sale=3_850_000_000, owner=True, photos=[4, 19],
                  flags=(True, False, False, True), verify="phone", views=198, days_ago=11, renovation="normal",
                  amenities=["کمد دیواری", "پکیج"],
+                 investment=True, price_good=True,
+                 investment_note="قیمت ورودی پایین در نازی‌آباد نزدیک مترو؛ مناسب سرمایه‌گذاری کوچک و اجاره‌دهی.",
                  extra="قیمت مناسب برای شروع زندگی؛ نزدیک به مترو و مدارس منطقه."),
             dict(title="آپارتمان ۹۰ متری بازسازی‌شده در چهارصد دستگاه", deal=SALE, ptype="apartment", district=14, hood="چهارصد دستگاه",
                  area=90, bedrooms=2, floor=2, total=4, year=1380, sale=5_220_000_000, agency=3, photos=[9, 17],
                  flags=(True, False, True, False), verify="license", views=212, days_ago=13, renovation="renovated",
                  amenities=["درب ضد سرقت", "کمد دیواری"],
+                 investment=True, price_good=True,
+                 investment_note="بازسازی‌شده با سند تک‌برگ و قیمت جذاب در چهارصد دستگاه؛ نقدشوندگی مناسب.",
                  extra="بازسازی جزئی و نقاشی کامل؛ سند تک‌برگ آماده انتقال."),
             # --- Sale houses / villas
             dict(title="ویلای دوبلکس ۴۵۰ متری با استخر در نیاوران", deal=SALE, ptype="house", district=1, hood="نیاوران",
@@ -1105,12 +1158,16 @@ class Command(BaseCommand):
                  area=320, land_area=400, bedrooms=4, year=1400, sale=27_200_000_000, agency=1, photos=[6, 3],
                  flags=(True, True, True, True), verify="license", views=367, days_ago=10,
                  amenities=["روف‌گاردن", "حیاط اختصاصی", "آلاچیق"],
+                 investment=True, growth=True,
+                 investment_note="ویلای نوساز با روف‌گاردن در محدوده در حال توسعه غرب تهران؛ پتانسیل رشد قیمت.",
                  extra="روف‌گاردن زیبا با آلاچیق و فضای باربیکیو؛ دسترسی سریع به بزرگراه همت."),
             # --- Land / commercial / office for sale
             dict(title="زمین ۶۰۰ متری با مجوز ساخت در دهکده المپیک", deal=SALE, ptype="land", district=22, hood="دهکده المپیک",
                  area=600, land_area=600, sale=27_000_000_000, agency=1, photos=[15],
                  flags=(False, False, False, False), verify="license", views=276, days_ago=12, document="single_page",
                  amenities=["سند تک‌برگ", "مجوز ساخت", "بر اصلی"],
+                 investment=True, price_good=True, growth=True,
+                 investment_note="زمین با مجوز ساخت و قیمت هر متر مناسب در دهکده المپیک؛ مناسب ساخت و فروش یا نگهداری.",
                  extra="کاربری مسکونی با پروانه ساخت ویلایی؛ موقعیت مناسب برای ساخت ویلای شخصی."),
             dict(title="مغازه ۴۵ متری بر اصلی در فاطمی", deal=SALE, ptype="commercial", district=6, hood="فاطمی",
                  area=45, sale=18_000_000_000, owner=True, photos=[13, 14],
@@ -1121,6 +1178,8 @@ class Command(BaseCommand):
                  area=110, floor=4, total=9, year=1397, sale=17_600_000_000, agency=2, photos=[14, 13],
                  flags=(True, True, False, False), verify="license", views=341, days_ago=8, document="single_page",
                  amenities=["لابی اداری", "دوربین مداربسته", "تأسیسات مستقل"],
+                 investment=True, growth=True,
+                 investment_note="دفتر اداری در قلب جردن با تقاضای پایدار اجاره؛ گزینه مناسب سرمایه‌گذاری درآمدزا.",
                  extra="کاربری اداری با دو اتاق مجزا و فضای اپن؛ مناسب شرکت‌های کوچک و استارتاپ‌ها."),
             # --- Rent (رهن و اجاره)
             dict(title="اجاره آپارتمان ۱۳۵ متری سه‌خوابه در شهرک غرب", deal=RENT, ptype="apartment", district=2, hood="شهرک غرب",
@@ -1228,6 +1287,8 @@ class Command(BaseCommand):
                 agency=5, photos=[3, 5, 9], flags=(True, True, True, False), verify="license",
                 featured=True, status=A, views=310, days_ago=2,
                 amenities=["لابی", "پارکینگ", "آسانسور", "کمد دیواری"],
+                investment=True, growth=True,
+                investment_note="آپارتمان در بلوار وکیل‌آباد مشهد با تقاضای بالای خرید و اجاره؛ پتانسیل رشد قیمت.",
                 extra="دسترسی عالی به بلوار وکیل‌آباد و مراکز خرید؛ سند تک‌برگ و آماده انتقال.",
             ),
             dict(
@@ -1256,6 +1317,8 @@ class Command(BaseCommand):
                 branch="isfahan-branch", photos=[1, 10, 18], flags=(True, True, True, True),
                 verify="document", featured=True, status=A, views=342, days_ago=1,
                 amenities=["حیاط اختصاصی", "پارکینگ", "آلاچیق", "تأسیسات مستقل"],
+                investment=True, growth=True,
+                investment_note="خانه با حیاط در بافت اصیل جلفای اصفهان؛ محدودیت عرضه و پتانسیل رشد در بلندمدت.",
                 extra="خانه‌ای آرام در بافت تاریخی جلفا با حیاط سبز و دسترسی پیاده به مراکز شهر.",
             ),
             dict(
@@ -1265,6 +1328,8 @@ class Command(BaseCommand):
                 agency=6, photos=[3, 20, 17], flags=(True, True, True, True), verify="license",
                 status=A, views=264, days_ago=3,
                 amenities=["لابی", "آسانسور", "پارکینگ", "سالن ورزش"],
+                investment=True, price_good=True,
+                investment_note="برج نوساز مرداویج با قیمت مناسب نسبت به میانگین شهر؛ مناسب سرمایه‌گذاری و اجاره.",
                 extra="برج نوساز با ویو باز و امکانات رفاهی کامل در یکی از بهترین محله‌های اصفهان.",
             ),
             dict(
@@ -1284,6 +1349,8 @@ class Command(BaseCommand):
                 agency=7, photos=[5, 3, 19], flags=(True, True, True, True), verify="license",
                 status=A, views=287, days_ago=2,
                 amenities=["لابی", "آسانسور", "پارکینگ", "استخر"],
+                investment=True, growth=True,
+                investment_note="آپارتمان در بلوار رو به رشد معالی‌آباد شیراز؛ تقاضای بالای سکونت و پتانسیل رشد قیمت.",
                 extra="آپارتمان سه‌خوابه با نورگیری عالی در بلوار معالی‌آباد؛ نزدیک مراکز خرید و درمانی.",
             ),
             dict(
@@ -1312,6 +1379,8 @@ class Command(BaseCommand):
                 branch="tabriz-branch", photos=[3, 20, 5], flags=(True, True, True, True),
                 verify="document", status=A, views=298, days_ago=2,
                 amenities=["لابی", "آسانسور", "پارکینگ", "تأسیسات مستقل"],
+                investment=True, growth=True,
+                investment_note="برج نوساز باغمیشه تبریز در محله پرتقاضا؛ پتانسیل رشد قیمت و اجاره‌دهی مطمئن.",
                 extra="برج نوساز در باغمیشه با نمای شهر؛ دسترسی سریع به مراکز خرید و بزرگراه.",
             ),
             dict(
@@ -1331,6 +1400,8 @@ class Command(BaseCommand):
                 agency=9, photos=[5, 9], flags=(True, True, True, False), verify="license",
                 status=A, views=241, days_ago=3,
                 amenities=["آسانسور", "پارکینگ", "انباری"],
+                investment=True, price_good=True, growth=True,
+                investment_note="قیمت مناسب در عظیمیه کرج با روند رو به رشد منطقه؛ مناسب سرمایه‌گذاری میان‌مدت.",
                 extra="موقعیت عالی در عظیمیه؛ فاصله کم تا میدان مادر و مراکز خرید.",
             ),
             dict(
@@ -1350,6 +1421,8 @@ class Command(BaseCommand):
                 owner=True, photos=[1, 10, 18], flags=(True, True, True, True), verify="phone",
                 status=A, views=196, days_ago=4,
                 amenities=["حیاط اختصاصی", "آلاچیق", "پارکینگ"],
+                investment=True, growth=True,
+                investment_note="خانه با حیاط در گلسار رشت؛ مقصد گردشگری و تقاضای اقامت فصلی، با پتانسیل رشد.",
                 extra="ویلای دوبلکس با حیاط سبز در گلسار رشت؛ مناسب سکونت دائم یا اقامت تعطیلات.",
             ),
             dict(
@@ -1369,6 +1442,8 @@ class Command(BaseCommand):
                 owner=True, photos=[3, 9, 4], flags=(True, True, True, False), verify="phone",
                 status=A, views=158, days_ago=5,
                 amenities=["آسانسور", "پارکینگ", "کمد دیواری"],
+                investment=True, price_good=True,
+                investment_note="قیمت ورودی مناسب در پردیسان قم؛ تقاضای اجاره پایدار به‌دلیل نزدیکی به حرم.",
                 extra="آپارتمان سه‌خوابه در پردیسان با دسترسی مناسب به حرم و بزرگراه.",
             ),
             dict(
@@ -1388,6 +1463,8 @@ class Command(BaseCommand):
                 owner=True, photos=[10, 1], flags=(True, False, True, True), verify="document",
                 status=A, views=172, days_ago=6,
                 amenities=["حیاط اختصاصی", "تأسیسات مستقل", "پارکینگ"],
+                investment=True, price_good=True,
+                investment_note="خانه سنتی با حیاط مرکزی در صفائیه یزد؛ قیمت مناسب و جذابیت گردشگری برای اجاره کوتاه‌مدت.",
                 extra="خانه با معماری اصیل یزدی در صفائیه؛ حیاط مرکزی و دسترسی عالی به مرکز شهر.",
             ),
             dict(
@@ -1407,6 +1484,8 @@ class Command(BaseCommand):
                 owner=True, photos=[1, 5, 17], flags=(True, True, True, True), verify="document",
                 featured=True, status=A, views=376, days_ago=2,
                 amenities=["لابی", "استخر", "سالن ورزش", "پارکینگ", "تأسیسات مستقل"],
+                investment=True, growth=True,
+                investment_note="واحد رو به دریا در برج لوکس کیش؛ تقاضای گردشگری و محدودیت عرضه، پتانسیل رشد ارزش.",
                 extra="واحد رو به دریا در برج لوکس کیش؛ مناسب سرمایه‌گذاری و اقامت تعطیلات.",
             ),
             dict(
@@ -1426,6 +1505,8 @@ class Command(BaseCommand):
                 owner=True, photos=[1, 10, 18], flags=(True, False, True, True), verify="document",
                 status=A, views=147, days_ago=8,
                 amenities=["حیاط اختصاصی", "آلاچیق", "تأسیسات مستقل"],
+                investment=True, price_good=True,
+                investment_note="خانه جادار در نزدیکی باغ فین کاشان؛ قیمت مناسب با پتانسیل اقامتگاه گردشگری.",
                 extra="خانه‌ای جادار در نزدیکی باغ فین کاشان؛ حیاط بزرگ و آرامش کامل.",
             ),
             # --- چالوس
@@ -1436,6 +1517,8 @@ class Command(BaseCommand):
                 owner=True, photos=[1, 4, 10], flags=(True, True, True, True), verify="document",
                 featured=True, status=A, views=322, days_ago=3,
                 amenities=["حیاط اختصاصی", "آلاچیق", "پارکینگ", "تأسیسات مستقل"],
+                investment=True, growth=True,
+                investment_note="ویلای جنگلی چالوس با زمین ۵۰۰ متری؛ محدودیت ساخت در اراضی جنگلی و پتانسیل رشد.",
                 extra="ویلای جنگلی با چشم‌انداز کوه و جنگل؛ فاصله کم تا ساحل و رودخانه.",
             ),
             # --- بندرعباس
@@ -1446,6 +1529,8 @@ class Command(BaseCommand):
                 owner=True, photos=[3, 5], flags=(True, True, True, False), verify="phone",
                 status=A, views=133, days_ago=9,
                 amenities=["آسانسور", "پارکینگ", "پکیج"],
+                investment=True, price_good=True,
+                investment_note="قیمت مناسب در گلشهر بندرعباس با رشد تجارت و بنادر؛ مناسب سرمایه‌گذاری میان‌مدت.",
                 extra="واحد سه‌خوابه در گلشهر؛ دسترسی سریع به بندر و مراکز تجاری.",
             ),
         ]
@@ -1470,6 +1555,15 @@ class Command(BaseCommand):
         extra = spec.get("extra", "")
         tail = "برای هماهنگی بازدید یا دریافت اطلاعات بیشتر، درخواست خود را از طریق همین صفحه ثبت کنید."
         return f"{lead} {extra} {tail}".strip()
+
+    def _investment_fields(self, spec, status):
+        active = status == Listing.Status.ACTIVE and bool(spec.get("investment"))
+        return {
+            "is_investment": active,
+            "investment_price_good": active and bool(spec.get("price_good")),
+            "investment_growth_potential": active and bool(spec.get("growth")),
+            "investment_note": spec.get("investment_note", "") if active else "",
+        }
 
     def _create_listing(self, idx, spec, today, now):
         city, district, neighborhood = self._resolve_location(spec)
@@ -1541,6 +1635,7 @@ class Command(BaseCommand):
             rejection_reason=spec.get("rejection_reason", ""),
             verification_level=spec.get("verify", "none") if status in {Listing.Status.ACTIVE, Listing.Status.CLOSED} else "none",
             is_featured=spec.get("featured", False) and status == Listing.Status.ACTIVE,
+            **self._investment_fields(spec, status),
             submitted_at=submitted_at,
             published_at=published_at,
             expires_at=expires_at,
