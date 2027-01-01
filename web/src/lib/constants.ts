@@ -1,0 +1,182 @@
+import type { DealType, ListingStatus, PropertyType } from "./types";
+
+export const SITE_NAME = "حسن ملک";
+export const SITE_DESCRIPTION =
+  "پلتفرم خرید، فروش، رهن و اجاره مسکن در تهران؛ آگهی‌های تأییدشده، مشاوران معتبر و قیمت شفاف.";
+
+export const DEAL_TYPES: { value: DealType; label: string; tab: string; badge: string; description: string }[] = [
+  {
+    value: "sale",
+    label: "خرید و فروش",
+    tab: "خرید",
+    badge: "فروش",
+    description: "آپارتمان، ویلا، زمین و ملک تجاری برای خرید",
+  },
+  {
+    value: "rent",
+    label: "رهن و اجاره",
+    tab: "رهن و اجاره",
+    badge: "رهن و اجاره",
+    description: "واحدهای مسکونی و تجاری با ودیعه و اجاره ماهانه",
+  },
+  {
+    value: "full_mortgage",
+    label: "رهن کامل",
+    tab: "رهن کامل",
+    badge: "رهن کامل",
+    description: "واحدهای بدون اجاره ماهانه، فقط با پرداخت ودیعه",
+  },
+];
+
+export const DEAL_LABEL: Record<DealType, string> = {
+  sale: "خرید و فروش",
+  rent: "رهن و اجاره",
+  full_mortgage: "رهن کامل",
+};
+
+export const DEAL_TAB_LABEL: Record<DealType, string> = {
+  sale: "خرید",
+  rent: "رهن و اجاره",
+  full_mortgage: "رهن کامل",
+};
+
+export const DEAL_BADGE_LABEL: Record<DealType, string> = {
+  sale: "فروش",
+  rent: "رهن و اجاره",
+  full_mortgage: "رهن کامل",
+};
+
+export const DEAL_BADGE_CLASS: Record<DealType, string> = {
+  sale: "bg-sky-600 text-white",
+  rent: "bg-amber-500 text-white",
+  full_mortgage: "bg-emerald-600 text-white",
+};
+
+export const PROPERTY_TYPES: { value: PropertyType; label: string; plural: string }[] = [
+  { value: "apartment", label: "آپارتمان", plural: "آپارتمان" },
+  { value: "house", label: "ویلا و خانه", plural: "ویلا و خانه" },
+  { value: "land", label: "زمین", plural: "زمین" },
+  { value: "commercial", label: "مغازه و تجاری", plural: "مغازه و تجاری" },
+  { value: "office", label: "اداری", plural: "اداری" },
+];
+
+export const PROPERTY_LABEL: Record<PropertyType, string> = {
+  apartment: "آپارتمان",
+  house: "ویلا و خانه",
+  land: "زمین",
+  commercial: "مغازه و تجاری",
+  office: "اداری",
+};
+
+export const STATUS_LABEL: Record<ListingStatus, string> = {
+  draft: "پیش‌نویس",
+  pending: "در انتظار تأیید",
+  active: "فعال",
+  rejected: "ردشده",
+  closed: "بسته‌شده",
+  archived: "بایگانی",
+};
+
+export const STATUS_BADGE_CLASS: Record<ListingStatus, string> = {
+  draft: "bg-slate-100 text-slate-700",
+  pending: "bg-amber-100 text-amber-800",
+  active: "bg-emerald-100 text-emerald-800",
+  rejected: "bg-rose-100 text-rose-700",
+  closed: "bg-slate-200 text-slate-600",
+  archived: "bg-slate-100 text-slate-500",
+};
+
+export const LEAD_STATUS_LABEL: Record<string, string> = {
+  new: "جدید",
+  contacted: "تماس گرفته شد",
+  closed: "بسته‌شده",
+};
+
+export const LEAD_STATUS_CLASS: Record<string, string> = {
+  new: "bg-brand-soft text-brand",
+  contacted: "bg-amber-100 text-amber-800",
+  closed: "bg-slate-100 text-slate-600",
+};
+
+export const RENOVATION_OPTIONS = [
+  { value: "new", label: "نوساز" },
+  { value: "renovated", label: "بازسازی‌شده" },
+  { value: "normal", label: "معمولی" },
+  { value: "needs_work", label: "نیاز به بازسازی" },
+];
+
+export const DOCUMENT_OPTIONS = [
+  { value: "single_page", label: "سند تک‌برگ" },
+  { value: "old_deed", label: "سند منگوله‌دار" },
+  { value: "contract", label: "قولنامه‌ای" },
+  { value: "leasehold", label: "اوقافی / اجاره‌ای" },
+  { value: "unknown", label: "نامشخص" },
+];
+
+export const AMENITY_OPTIONS = [
+  "لابی",
+  "روفت گاردن",
+  "استخر",
+  "سونا",
+  "جکوزی",
+  "سالن ورزش",
+  "درب ضد سرقت",
+  "کمد دیواری",
+  "دوربین مداربسته",
+  "پکیج",
+  "چیلر",
+  "تأسیسات مستقل",
+  "حیاط اختصاصی",
+  "آلاچیق",
+  "روف‌گاردن",
+  "بر اصلی",
+  "ویترین شیشه‌ای",
+  "سرویس بهداشتی",
+  "لابی اداری",
+  "سند تک‌برگ",
+  "مجوز ساخت",
+  "فضای سبز",
+];
+
+export const ORDERING_OPTIONS = [
+  { value: "newest", label: "جدیدترین" },
+  { value: "price_asc", label: "ارزان‌ترین" },
+  { value: "price_desc", label: "گران‌ترین" },
+  { value: "area_desc", label: "بزرگ‌ترین متراژ" },
+  { value: "most_viewed", label: "پربازدیدترین" },
+];
+
+export const BEDROOM_OPTIONS = [
+  { value: "", label: "هر تعداد" },
+  { value: "1", label: "۱ خواب و بیشتر" },
+  { value: "2", label: "۲ خواب و بیشتر" },
+  { value: "3", label: "۳ خواب و بیشتر" },
+  { value: "4", label: "۴ خواب و بیشتر" },
+];
+
+export const PREFERRED_TIMES = ["صبح (۹ تا ۱۲)", "عصر (۱۶ تا ۱۹)", "هر زمان"];
+
+export const REPORT_REASONS = [
+  { value: "fake", label: "آگهی غیرواقعی یا تکراری" },
+  { value: "sold", label: "ملک دیگر موجود نیست" },
+  { value: "wrong_info", label: "اطلاعات یا قیمت نادرست" },
+  { value: "offensive", label: "محتوای نامناسب" },
+  { value: "other", label: "سایر موارد" },
+];
+
+export const VERIFICATION_LEVELS = [
+  { value: "phone", label: "شماره تأییدشده" },
+  { value: "license", label: "پروانه آژانس تأییدشده" },
+  { value: "document", label: "مدرک مالکیت بررسی‌شده" },
+  { value: "none", label: "بدون نشان تأیید" },
+];
+
+export const TEHRAN_CENTER: [number, number] = [35.7219, 51.3347];
+export const LISTING_MAX_IMAGES = 15;
+export const MAX_IMAGE_MB = 8;
+
+export const DEAL_PRICE_PARAMS: Record<DealType, { minKey: string; maxKey: string; label: string }> = {
+  sale: { minKey: "min_sale_price", maxKey: "max_sale_price", label: "قیمت فروش" },
+  rent: { minKey: "min_monthly_rent", maxKey: "max_monthly_rent", label: "اجاره ماهانه" },
+  full_mortgage: { minKey: "min_deposit", maxKey: "max_deposit", label: "مبلغ رهن" },
+};
