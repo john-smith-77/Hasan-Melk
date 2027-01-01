@@ -64,7 +64,7 @@ export default async function HomePage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "حسن ملک",
+    name: "ایران ملک",
     inLanguage: "fa-IR",
     url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
     potentialAction: {
@@ -112,7 +112,7 @@ export default async function HomePage() {
                 </span>
               </h1>
               <p className="mt-5 max-w-xl text-[15px] leading-8 text-slate-600 sm:text-base">
-                خرید، فروش، رهن و اجاره ملک؛ با شعب حضوری رسمی حسن ملک، آگهی‌های بررسی‌شده،
+                خرید، فروش، رهن و اجاره ملک؛ با شعب حضوری رسمی ایران ملک، آگهی‌های بررسی‌شده،
                 مالکان مستقیم و آژانس‌های دارای پروانه کسب. قیمت‌ها شفاف، تماس بدون واسطه و
                 اطلاعات مکانی محفوظ.
               </p>
@@ -282,10 +282,10 @@ export default async function HomePage() {
               <div className="lg:col-span-7">
                 <span className="eyebrow">
                   <Building2 className="h-3.5 w-3.5" />
-                  شعب حضوری حسن ملک
+                  شعب حضوری ایران ملک
                 </span>
                 <h2 className="mt-4 text-2xl font-black leading-[1.5] tracking-tight text-ink sm:text-3xl">
-                  حسن ملک خودش هم خانه و زمین می‌فروشد و اجاره می‌دهد
+                  ایران ملک خودش هم خانه و زمین می‌فروشد و اجاره می‌دهد
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm leading-8 text-slate-600">
                   در دفتر مرکزی و شعبه‌های رسمی ما، خرید، فروش، رهن کامل و اجاره خانه، زمین،
@@ -347,7 +347,7 @@ export default async function HomePage() {
                   </span>
                   <p className="mt-1.5">
                     {branches
-                      .map((branch) => branch.name.replace(" حسن ملک", ""))
+                      .map((branch) => branch.name.replace(" ایران ملک", ""))
                       .slice(0, 6)
                       .join("، ")}
                   </p>
@@ -396,7 +396,7 @@ export default async function HomePage() {
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-brand text-white px-3 py-1.5 text-xs font-bold">
                 <Sparkles className="h-3.5 w-3.5" />
-                دستیار هوش مصنوعی حسن ملک
+                دستیار هوش مصنوعی ایران ملک
               </span>
               <h2 className="mt-4 text-2xl font-black leading-[1.5] text-ink sm:text-3xl">
                 هر ملکی که می‌خواهید، به زبان خودتان بپرسید
@@ -438,7 +438,7 @@ export default async function HomePage() {
               <div className="max-w-2xl">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold ring-1 ring-white/20">
                   <TrendingUp className="h-3.5 w-3.5" />
-                  تب سرمایه‌گذاری حسن ملک
+                  تب سرمایه‌گذاری ایران ملک
                 </span>
                 <h2 className="mt-4 text-2xl font-black leading-[1.5] sm:text-3xl">
                   ملک‌هایی با قیمت مناسب یا پتانسیل رشد قیمت
@@ -607,7 +607,7 @@ export default async function HomePage() {
             <div className="lg:col-span-4">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-rose-200">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                چرا حسن ملک؟
+                چرا ایران ملک؟
               </span>
               <h2 className="mt-4 text-2xl font-black leading-[1.5] sm:text-3xl">
                 اعتماد، پایه‌ی هر
@@ -684,7 +684,7 @@ export default async function HomePage() {
             <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-ink text-white shadow-sm">
               <Store className="h-6 w-6" />
             </span>
-            <h3 className="mt-5 text-xl font-black text-ink sm:text-2xl">آژانس املاک دارید؟ در حسن ملک دیده شوید</h3>
+            <h3 className="mt-5 text-xl font-black text-ink sm:text-2xl">آژانس املاک دارید؟ در ایران ملک دیده شوید</h3>
             <p className="mt-3 max-w-md text-sm leading-7 text-slate-600">
               پروانه کسب خود را ثبت کنید و پس از تأیید، آگهی‌هایتان را با نشان آژانس تأییدشده منتشر
               کنید. پروفایل اختصاصی آژانس شما در دسترس خریداران قرار می‌گیرد.

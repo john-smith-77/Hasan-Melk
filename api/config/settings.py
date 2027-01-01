@@ -1,4 +1,4 @@
-"""Django settings for the Hasan Malek API."""
+"""Django settings for the Iran Malek API."""
 
 import os
 from pathlib import Path
@@ -126,8 +126,8 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Hasan Malek API",
-    "DESCRIPTION": "API پلتفرم خرید، فروش، رهن و اجاره مسکن «حسن ملک»",
+    "TITLE": "Iran Malek API",
+    "DESCRIPTION": "API پلتفرم خرید، فروش، رهن و اجاره مسکن «ایران ملک»",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }

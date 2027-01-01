@@ -1,4 +1,4 @@
-"""Shared helpers for the Hasan Malek natural-language listing assistant."""
+"""Shared helpers for the Iran Malek natural-language listing assistant."""
 
 from __future__ import annotations
 

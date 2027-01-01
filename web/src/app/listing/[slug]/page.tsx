@@ -47,8 +47,8 @@ const getListing = cache(async (slug: string) => {
 
 const VERIFICATION_COPY: Record<string, string> = {
   phone: "شماره موبایل آگهی‌دهنده با کد یک‌بارمصرف تأیید شده است.",
-  license: "پروانه کسب آژانس توسط تیم بررسی حسن ملک کنترل و تأیید شده است.",
-  document: "مدارک مالکیت و اطلاعات ملک توسط تیم بررسی حسن ملک بررسی شده است.",
+  license: "پروانه کسب آژانس توسط تیم بررسی ایران ملک کنترل و تأیید شده است.",
+  document: "مدارک مالکیت و اطلاعات ملک توسط تیم بررسی ایران ملک بررسی شده است.",
 };
 
 function siteOrigin() {
@@ -349,7 +349,7 @@ export default async function ListingDetailPage({
                     <p className="text-sm font-bold text-emerald-900">{listing.verification_level_label}</p>
                     <p className="mt-1 text-xs leading-6 text-emerald-800/80">
                       {VERIFICATION_COPY[listing.verification_level] ||
-                        "اطلاعات این آگهی توسط تیم بررسی حسن ملک کنترل شده است."}
+                        "اطلاعات این آگهی توسط تیم بررسی ایران ملک کنترل شده است."}
                     </p>
                   </div>
                 </div>
@@ -363,7 +363,7 @@ export default async function ListingDetailPage({
                     <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white">
                       <TrendingUp className="h-4 w-4" />
                     </span>
-                    تحلیل سرمایه‌گذاری حسن ملک
+                    تحلیل سرمایه‌گذاری ایران ملک
                   </h2>
                   <Link
                     href="/investment"
@@ -388,7 +388,7 @@ export default async function ListingDetailPage({
                 </div>
                 <p className="mt-3 text-sm leading-8 text-emerald-950/85">
                   {listing.investment_note ||
-                    "این آگهی پس از بررسی تیم حسن ملک به‌عنوان فرصت سرمایه‌گذاری انتخاب شده است؛ قیمت آن نسبت به میانگین منطقه مناسب ارزیابی شده یا پتانسیل رشد قیمت در آینده دارد."}
+                    "این آگهی پس از بررسی تیم ایران ملک به‌عنوان فرصت سرمایه‌گذاری انتخاب شده است؛ قیمت آن نسبت به میانگین منطقه مناسب ارزیابی شده یا پتانسیل رشد قیمت در آینده دارد."}
                 </p>
                 <p className="mt-3 rounded-xl bg-white/70 px-3.5 py-2.5 text-[11px] leading-6 text-emerald-900/70 ring-1 ring-emerald-100">
                   این تحلیل جنبه کارشناسی دارد و تضمین سود یا رشد قیمت نیست. پیش از معامله، ملک را حضوری بازدید کنید و وضعیت سند و قیمت منطقه را شخصاً بررسی کنید.
@@ -463,8 +463,8 @@ export default async function ListingDetailPage({
               <p className="mt-4 whitespace-pre-line text-sm leading-8 text-slate-700">{listing.description}</p>
               <p className="mt-5 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-6 text-slate-500">
                 {listing.agency?.is_own_branch
-                  ? "این آگهی متعلق به شعبه رسمی حسن ملک است و معامله آن مستقیماً از طریق دفتر مرکزی و شعب حضوری انجام می‌شود. برای هماهنگی بازدید یا دریافت مشاوره با شعبه تماس بگیرید."
-                  : "این توضیحات توسط آگهی‌دهنده ثبت شده است. حسن ملک واسطه معامله نیست؛ پیش از هرگونه تعهد، ملک را بازدید و مدارک مالکیت را بررسی کنید."}
+                  ? "این آگهی متعلق به شعبه رسمی ایران ملک است و معامله آن مستقیماً از طریق دفتر مرکزی و شعب حضوری انجام می‌شود. برای هماهنگی بازدید یا دریافت مشاوره با شعبه تماس بگیرید."
+                  : "این توضیحات توسط آگهی‌دهنده ثبت شده است. ایران ملک واسطه معامله نیست؛ پیش از هرگونه تعهد، ملک را بازدید و مدارک مالکیت را بررسی کنید."}
               </p>
             </section>
 
@@ -502,7 +502,7 @@ export default async function ListingDetailPage({
               <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_14px_36px_-30px_rgba(16,28,44,0.4)]">
                 <p className="text-[11px] font-semibold text-slate-500">
                   {listing.agency.is_own_branch
-                    ? "ارائه‌شده توسط شعبه رسمی حسن ملک"
+                    ? "ارائه‌شده توسط شعبه رسمی ایران ملک"
                     : "ارائه‌شده توسط آژانس املاک"}
                 </p>
                 <div className="mt-3 flex items-center gap-3">
@@ -525,7 +525,7 @@ export default async function ListingDetailPage({
                       {listing.agency.is_own_branch ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-1 text-[10px] font-bold text-brand ring-1 ring-rose-200/80">
                           <BadgeCheck className="h-3 w-3" />
-                          شعبه رسمی حسن ملک
+                          شعبه رسمی ایران ملک
                         </span>
                       ) : listing.agency.is_verified ? (
                         <VerifiedBadge level="license" label="آژانس دارای پروانه تأییدشده" compact />

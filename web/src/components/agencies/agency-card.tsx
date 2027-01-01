@@ -52,7 +52,7 @@ export function AgencyCard({ agency }: { agency: AgencyPublic }) {
             {agency.city_name}
           </p>
           <p className="mt-2.5 line-clamp-2 min-h-[2.9rem] text-xs leading-6 text-slate-600">
-            {agency.bio ? truncate(agency.bio, 110) : "مشاور املاک فعال در حسن ملک"}
+            {agency.bio ? truncate(agency.bio, 110) : "مشاور املاک فعال در ایران ملک"}
           </p>
         </div>
       </div>

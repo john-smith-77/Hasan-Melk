@@ -28,7 +28,7 @@ class Agency(models.Model):
     address = models.CharField("نشانی دفتر", max_length=255, blank=True)
     bio = models.TextField("معرفی", blank=True)
     logo = models.ImageField("لوگو", upload_to="agencies/logos/", blank=True, null=True)
-    is_own_branch = models.BooleanField("شعبه رسمی حسن ملک", default=False, db_index=True)
+    is_own_branch = models.BooleanField("شعبه رسمی ایران ملک", default=False, db_index=True)
     working_hours = models.CharField("ساعات کاری", max_length=120, blank=True)
     services = models.JSONField("خدمات شعبه", default=list, blank=True)
     latitude = models.DecimalField(

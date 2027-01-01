@@ -30,7 +30,7 @@ def sms_provider_configured() -> bool:
 
 def send_otp_sms(phone: str, code: str) -> None:
     provider = settings.SMS_PROVIDER.lower()
-    text = f"حسن ملک\nکد ورود شما: {code}\nاین کد را در اختیار دیگران قرار ندهید."
+    text = f"ایران ملک\nکد ورود شما: {code}\nاین کد را در اختیار دیگران قرار ندهید."
 
     if provider == "kavenegar" and settings.KAVENEGAR_API_KEY:
         _send_kavenegar(phone, text)

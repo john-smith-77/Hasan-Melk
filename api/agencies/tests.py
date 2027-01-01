@@ -10,12 +10,12 @@ from .models import Agency
 class BranchAPITests(TestCase):
     def setUp(self):
         self.city = City.objects.create(name="تهران", slug="tehran")
-        self.owner = User.objects.create_user(phone="09120001111", full_name="حسن ملک")
+        self.owner = User.objects.create_user(phone="09120001111", full_name="ایران ملک")
         self.partner_owner = User.objects.create_user(phone="09121234567", full_name="آژانس همکار")
 
         self.branch = Agency.objects.create(
             owner=self.owner,
-            name="دفتر مرکزی حسن ملک",
+            name="دفتر مرکزی ایران ملک",
             slug="central-office",
             license_number="HM-HQ-001",
             city=self.city,

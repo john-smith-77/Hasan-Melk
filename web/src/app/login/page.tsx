@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "ورود یا ثبت‌نام",
-  description: "ورود امن به حسن ملک با شماره موبایل و کد تأیید یک‌بارمصرف.",
+  description: "ورود امن به ایران ملک با شماره موبایل و کد تأیید یک‌بارمصرف.",
   robots: { index: false, follow: true },
 };
 

@@ -357,7 +357,7 @@ export function SearchClient({
                   className="input-base !h-10 !w-auto !rounded-xl !py-2 pl-8 text-sm font-semibold"
                   aria-label="مرتب‌سازی نتایج"
                 >
-                  <option value="">مرتب‌سازی: پیشنهاد حسن ملک</option>
+                  <option value="">مرتب‌سازی: پیشنهاد ایران ملک</option>
                   {ORDERING_OPTIONS.map((item) => (
                     <option key={item.value} value={item.value}>
                       {item.label}

@@ -28,9 +28,9 @@ import type { BranchPublic } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "شعب حضوری حسن ملک در سراسر ایران",
+  title: "شعب حضوری ایران ملک در سراسر ایران",
   description:
-    "دفتر مرکزی و شعبه‌های رسمی حسن ملک در شهرهای ایران؛ خرید، فروش، رهن کامل و اجاره خانه، زمین، آپارتمان و ملک تجاری به‌صورت مستقیم و حضوری.",
+    "دفتر مرکزی و شعبه‌های رسمی ایران ملک در شهرهای ایران؛ خرید، فروش، رهن کامل و اجاره خانه، زمین، آپارتمان و ملک تجاری به‌صورت مستقیم و حضوری.",
   alternates: { canonical: "/branches" },
 };
 
@@ -53,7 +53,7 @@ const DIRECT_SERVICES = [
   {
     icon: <MapPin className="h-5 w-5" />,
     title: "بازدید و مشاوره حضوری",
-    text: "هماهنگی بازدید از ملک و جلسه حضوری در دفتر مرکزی یا نزدیک‌ترین شعبه رسمی حسن ملک.",
+    text: "هماهنگی بازدید از ملک و جلسه حضوری در دفتر مرکزی یا نزدیک‌ترین شعبه رسمی ایران ملک.",
   },
 ];
 
@@ -64,7 +64,7 @@ export default async function BranchesPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "شعب حضوری حسن ملک",
+    name: "شعب حضوری ایران ملک",
     itemListElement: branches.map((branch, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -89,9 +89,9 @@ export default async function BranchesPage() {
 
       <PageHero
         breadcrumb={[{ label: "شعب حضوری" }]}
-        eyebrow="نمایندگی‌های رسمی حسن ملک"
-        title="شعب حضوری حسن ملک در سراسر ایران"
-        description="حسن ملک علاوه بر معرفی آژانس‌های همکار، با دفتر مرکزی و شعبه‌های رسمی خودش مستقیم خانه، زمین، آپارتمان و ملک تجاری می‌فروشد و رهن و اجاره می‌دهد. برای بازدید حضوری، مشاوره یا سپردن ملک خود به شعبه‌ها با ما تماس بگیرید."
+        eyebrow="نمایندگی‌های رسمی ایران ملک"
+        title="شعب حضوری ایران ملک در سراسر ایران"
+        description="ایران ملک علاوه بر معرفی آژانس‌های همکار، با دفتر مرکزی و شعبه‌های رسمی خودش مستقیم خانه، زمین، آپارتمان و ملک تجاری می‌فروشد و رهن و اجاره می‌دهد. برای بازدید حضوری، مشاوره یا سپردن ملک خود به شعبه‌ها با ما تماس بگیرید."
       >
         <div className="flex flex-wrap gap-3">
           <div className="flex items-center gap-3 rounded-2xl border border-white/80 bg-white/90 px-4 py-3 shadow-sm backdrop-blur">
@@ -122,7 +122,7 @@ export default async function BranchesPage() {
             </span>
             <div>
               <p className="text-lg font-black leading-none text-ink">مستقیم</p>
-              <p className="mt-1 text-[11px] text-slate-500">بدون واسطه با حسن ملک</p>
+              <p className="mt-1 text-[11px] text-slate-500">بدون واسطه با ایران ملک</p>
             </div>
           </div>
         </div>
@@ -131,9 +131,9 @@ export default async function BranchesPage() {
       <div className="container-page py-10 lg:py-14">
         <section>
           <SectionHeading
-            eyebrow="خدمات مستقیم حسن ملک"
-            title="حسن ملک خودش هم خانه و زمین می‌فروشد و اجاره می‌دهد"
-            subtitle="در شعب حضوری ما، خریدار، فروشنده، موجر و مستأجر می‌توانند بدون واسطه با تیم حسن ملک معامله کنند؛ از بازدید ملک تا تنظیم قرارداد و انتقال سند."
+            eyebrow="خدمات مستقیم ایران ملک"
+            title="ایران ملک خودش هم خانه و زمین می‌فروشد و اجاره می‌دهد"
+            subtitle="در شعب حضوری ما، خریدار، فروشنده، موجر و مستأجر می‌توانند بدون واسطه با تیم ایران ملک معامله کنند؛ از بازدید ملک تا تنظیم قرارداد و انتقال سند."
           />
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {DIRECT_SERVICES.map((item) => (
@@ -172,7 +172,7 @@ export default async function BranchesPage() {
             <EmptyState
               icon={<Store className="h-6 w-6" />}
               title="هنوز شعبه رسمی ثبت نشده است"
-              description="شعبه‌های حضوری حسن ملک به‌زودی در این صفحه معرفی می‌شوند. در این مدت می‌توانید آگهی‌های سراسر ایران و آژانس‌های همکار را مرور کنید."
+              description="شعبه‌های حضوری ایران ملک به‌زودی در این صفحه معرفی می‌شوند. در این مدت می‌توانید آگهی‌های سراسر ایران و آژانس‌های همکار را مرور کنید."
               action={
                 <div className="flex flex-wrap justify-center gap-2">
                   <Link href="/search" className="btn-primary">
@@ -204,7 +204,7 @@ export default async function BranchesPage() {
               ملکی برای فروش، رهن یا اجاره دارید؟
             </h2>
             <p className="mt-3 max-w-lg text-sm leading-7 text-slate-600">
-              می‌توانید ملک خود را حضوری به یکی از شعبه‌های حسن ملک بسپارید یا آگهی‌تان را رایگان در سایت ثبت کنید.
+              می‌توانید ملک خود را حضوری به یکی از شعبه‌های ایران ملک بسپارید یا آگهی‌تان را رایگان در سایت ثبت کنید.
               کارشناسان ما برای بازدید، قیمت‌گذاری و معرفی ملک به متقاضیان همراه شما هستند.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -224,10 +224,10 @@ export default async function BranchesPage() {
               <Users className="h-6 w-6" />
             </span>
             <h2 className="mt-5 text-xl font-black text-ink sm:text-2xl">
-              آژانس‌های همکار حسن ملک
+              آژانس‌های همکار ایران ملک
             </h2>
             <p className="mt-3 max-w-lg text-sm leading-7 text-slate-600">
-              در کنار شعب رسمی حسن ملک، آژانس‌های املاک دارای پروانه کسب تأییدشده نیز در پلتفرم حضور دارند و
+              در کنار شعب رسمی ایران ملک، آژانس‌های املاک دارای پروانه کسب تأییدشده نیز در پلتفرم حضور دارند و
               آگهی‌های خود را منتشر می‌کنند. می‌توانید فهرست و پروفایل آن‌ها را ببینید.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -236,7 +236,7 @@ export default async function BranchesPage() {
                 <ArrowLeft className="h-4 w-4" />
               </Link>
               <Link href="/about" className="btn-secondary">
-                درباره حسن ملک
+                درباره ایران ملک
               </Link>
             </div>
             <ul className="mt-6 grid gap-2 text-xs text-slate-600 sm:grid-cols-2">

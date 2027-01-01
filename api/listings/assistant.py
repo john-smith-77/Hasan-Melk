@@ -1,4 +1,4 @@
-"""Search orchestrator for the Hasan Malek natural-language listing assistant.
+"""Search orchestrator for the Iran Malek natural-language listing assistant.
 
 Turns parsed filters into database queries, computes real geographic proximity
 to amenities (schools, metro stations, hospitals, parks, ...), scores each

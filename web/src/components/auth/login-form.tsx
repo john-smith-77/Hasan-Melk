@@ -138,7 +138,7 @@ export function LoginForm() {
       setUser(result.user);
       toast.success(
         result.is_new_user
-          ? "حساب شما ساخته شد. به حسن ملک خوش آمدید!"
+          ? "حساب شما ساخته شد. به ایران ملک خوش آمدید!"
           : `خوش آمدید${result.user.full_name ? `، ${result.user.full_name}` : ""}!`,
       );
       router.replace(nextPath);
@@ -163,7 +163,7 @@ export function LoginForm() {
         </span>
         <h1 className="mt-4 text-xl font-black text-ink">شما وارد حساب کاربری هستید</h1>
         <p className="mt-2 text-sm leading-7 text-slate-600">
-          {user.full_name ? `${user.full_name} عزیز، ` : ""}به پنل کاربری خود در حسن ملک خوش آمدید.
+          {user.full_name ? `${user.full_name} عزیز، ` : ""}به پنل کاربری خود در ایران ملک خوش آمدید.
         </p>
         <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
           <Link href="/dashboard" className="btn-primary">
@@ -192,7 +192,7 @@ export function LoginForm() {
 
           {step === "phone" ? (
             <>
-              <h1 className="mt-7 text-2xl font-black tracking-tight text-ink">ورود یا ثبت‌نام در حسن ملک</h1>
+              <h1 className="mt-7 text-2xl font-black tracking-tight text-ink">ورود یا ثبت‌نام در ایران ملک</h1>
               <p className="mt-2.5 text-sm leading-7 text-slate-600">
                 شماره موبایل خود را وارد کنید تا کد تأیید یک‌بارمصرف برایتان پیامک شود. اگر حساب
                 ندارید، به‌صورت خودکار ثبت‌نام می‌شوید.

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "حسن ملک | خرید، فروش، رهن و اجاره ملک در سراسر ایران",
-    short_name: "حسن ملک",
+    name: "ایران ملک | خرید، فروش، رهن و اجاره ملک در سراسر ایران",
+    short_name: "ایران ملک",
     description:
       "پلتفرم خرید، فروش، رهن و اجاره مسکن در سراسر ایران؛ آگهی‌های تأییدشده، مشاوران املاک دارای پروانه و قیمت‌های شفاف.",
     id: "/",

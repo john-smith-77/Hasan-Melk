@@ -73,7 +73,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // Official Hasan Malek branches.
+  // Official Iran Malek branches.
   const branches = await serverApiOrNull<BranchPublic[]>("/branches/");
   if (branches) {
     for (const branch of branches) {

@@ -1,5 +1,5 @@
 /*
- * Hasan Malek service worker.
+ * Iran Malek service worker.
  *
  * Strategy:
  * - Precache the offline fallback page and a few static shell assets.
@@ -10,7 +10,7 @@
  * - Never intercept Next.js RSC/prefetch requests (non-navigation fetches).
  */
 
-const CACHE_NAME = "hasan-malek-shell-v1";
+const CACHE_NAME = "iran-malek-shell-v1";
 const OFFLINE_URL = "/offline";
 const PRECACHE_URLS = [
   OFFLINE_URL,

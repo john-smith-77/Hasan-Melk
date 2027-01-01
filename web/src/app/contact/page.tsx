@@ -17,7 +17,7 @@ import { PageHero } from "@/components/page-hero";
 
 export const metadata: Metadata = {
   title: "تماس با ما",
-  description: "راه‌های ارتباط با پشتیبانی حسن ملک برای پرسش‌ها، گزارش تخلف، همکاری آژانس‌ها و درخواست‌های مربوط به حریم خصوصی.",
+  description: "راه‌های ارتباط با پشتیبانی ایران ملک برای پرسش‌ها، گزارش تخلف، همکاری آژانس‌ها و درخواست‌های مربوط به حریم خصوصی.",
 };
 
 export default function ContactPage() {
@@ -26,7 +26,7 @@ export default function ContactPage() {
       <PageHero
         breadcrumb={[{ label: "تماس با ما" }]}
         eyebrow="پشتیبانی"
-        title="با تیم حسن ملک در ارتباط باشید"
+        title="با تیم ایران ملک در ارتباط باشید"
         description="برای پرسش درباره ثبت آگهی، تأیید آژانس، گزارش تخلف یا هر موضوع دیگر، از یکی از راه‌های زیر با ما تماس بگیرید. برای پاسخ سریع‌تر، ابتدا بخش سؤالات متداول را ببینید."
       />
 
@@ -54,8 +54,8 @@ export default function ContactPage() {
               برای ارسال مستندات، درخواست‌های حقوقی یا موضوعات مربوط به حریم خصوصی از ایمیل استفاده کنید. پاسخ حداکثر
               طی دو روز کاری داده می‌شود.
             </p>
-            <a href="mailto:support@hasanmalek.ir" className="mt-4 inline-flex items-center gap-2 text-sm font-black text-ink" dir="ltr">
-              support@hasanmalek.ir
+            <a href="mailto:support@iranmalek.ir" className="mt-4 inline-flex items-center gap-2 text-sm font-black text-ink" dir="ltr">
+              support@iranmalek.ir
             </a>
           </div>
 
@@ -160,13 +160,13 @@ export default function ContactPage() {
             تهران، خیابان ولیعصر، بالاتر از پارک ساعی، برج نگین، طبقه ۲
           </p>
           <p className="mt-2 text-xs leading-7 text-slate-500">
-            نشانی، تلفن، ساعات کاری و خدمات دفتر مرکزی و شعبه‌های رسمی حسن ملک در صفحه{" "}
+            نشانی، تلفن، ساعات کاری و خدمات دفتر مرکزی و شعبه‌های رسمی ایران ملک در صفحه{" "}
             <Link href="/branches" className="font-bold text-brand hover:underline">
               شعب حضوری
             </Link>{" "}
-            آمده است. حسن ملک از طریق این شعب به‌صورت مستقیم خانه، زمین و ملک تجاری می‌فروشد، رهن و اجاره می‌دهد و
-            بازدید ملک با هماهنگی شعبه یا آگهی‌دهنده مربوطه انجام می‌شود. در آگهی‌های مالکان و آژانس‌های همکار، حسن
-            ملک واسطه معامله نیست و وجهی از خریداران یا مستأجران دریافت نمی‌کند.
+            آمده است. ایران ملک از طریق این شعب به‌صورت مستقیم خانه، زمین و ملک تجاری می‌فروشد، رهن و اجاره می‌دهد و
+            بازدید ملک با هماهنگی شعبه یا آگهی‌دهنده مربوطه انجام می‌شود. در آگهی‌های مالکان و آژانس‌های همکار، ایران ملک
+            واسطه معامله نیست و وجهی از خریداران یا مستأجران دریافت نمی‌کند.
           </p>
         </div>
       </div>

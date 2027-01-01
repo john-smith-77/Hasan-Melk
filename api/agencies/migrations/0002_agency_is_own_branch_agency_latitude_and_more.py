@@ -13,7 +13,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='agency',
             name='is_own_branch',
-            field=models.BooleanField(db_index=True, default=False, verbose_name='شعبه رسمی حسن ملک'),
+            field=models.BooleanField(db_index=True, default=False, verbose_name='شعبه رسمی ایران ملک'),
         ),
         migrations.AddField(
             model_name='agency',

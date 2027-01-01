@@ -21,14 +21,12 @@ import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS: { href: string; label: string; exact: boolean; className?: string }[] = [
-  { href: "/", label: "خانه", exact: true },
   { href: "/search", label: "جستجوی ملک", exact: false },
-  { href: "/assistant", label: "دستیار هوش مصنوعی", exact: false },
   { href: "/investment", label: "سرمایه‌گذاری", exact: false },
-  { href: "/branches", label: "شعب حضوری", exact: false, className: "lg:hidden xl:inline-flex" },
+  { href: "/branches", label: "شعب حضوری", exact: false },
   { href: "/agencies", label: "آژانس‌های املاک", exact: false },
   { href: "/dashboard/listings/new", label: "ثبت آگهی", exact: false },
-  { href: "/about", label: "درباره ما", exact: false, className: "lg:hidden xl:inline-flex" },
+  { href: "/about", label: "درباره ما", exact: false },
 ];
 
 function isActive(pathname: string, href: string, exact: boolean) {
@@ -74,7 +72,7 @@ export function SiteHeader() {
     };
   }, [mobileOpen]);
 
-  const displayName = user?.full_name?.trim() || (user ? "کاربر حسن ملک" : "");
+  const displayName = user?.full_name?.trim() || (user ? "کاربر ایران ملک" : "");
   const avatarLetter = displayName ? displayName.charAt(0) : "ت";
 
   return (

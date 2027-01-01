@@ -384,7 +384,7 @@ export function FilterDrawer({ open, onClose, filters, cities, onApply }: Filter
                 checked={draft.featured}
                 onChange={(value) => update("featured", value)}
                 label="فقط آگهی‌های ویژه"
-                description="پیشنهادهای منتخب حسن ملک"
+                description="پیشنهادهای منتخب ایران ملک"
               />
             </div>
           </section>

@@ -14,7 +14,7 @@ export function Logo({
   return (
     <Link
       href="/"
-      aria-label="حسن ملک - صفحه اصلی"
+      aria-label="ایران ملک - صفحه اصلی"
       className={cn("inline-flex shrink-0 items-center gap-2.5", className)}
     >
       <span className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-2xl bg-brand text-white shadow-[0_8px_20px_-8px_rgba(225,29,46,0.8)]">
@@ -46,7 +46,7 @@ export function Logo({
               variant === "light" ? "text-white" : "text-ink",
             )}
           >
-            حسن <span className="text-brand">ملک</span>
+            ایران <span className="text-brand">ملک</span>
           </span>
           <span
             className={cn(

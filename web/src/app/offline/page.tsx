@@ -6,7 +6,7 @@ import { OfflineRetry } from "@/components/offline-retry";
 
 export const metadata: Metadata = {
   title: "اتصال اینترنت قطع است",
-  description: "برای مشاهده آگهی‌ها و جستجو در حسن ملک به اتصال اینترنت نیاز دارید.",
+  description: "برای مشاهده آگهی‌ها و جستجو در ایران ملک به اتصال اینترنت نیاز دارید.",
   robots: { index: false, follow: false },
 };
 
@@ -18,7 +18,7 @@ export default function OfflinePage() {
           <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-brand-soft text-brand">
             <CloudOff className="h-9 w-9" />
           </span>
-          <p className="eyebrow mt-6">حسن ملک</p>
+          <p className="eyebrow mt-6">ایران ملک</p>
           <h1 className="mt-3 text-2xl font-black text-ink">اتصال اینترنت شما قطع است</h1>
           <p className="mt-3 text-sm leading-8 text-slate-600">
             در حال حاضر به شبکه دسترسی نداریم. برای مشاهده آگهی‌ها، جستجو و استفاده از پنل کاربری، اتصال اینترنت خود را

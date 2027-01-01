@@ -62,7 +62,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  const displayName = user.full_name?.trim() || "کاربر حسن ملک";
+  const displayName = user.full_name?.trim() || "کاربر ایران ملک";
 
   return (
     <div className="min-h-[70vh] bg-[#faf9f6]">
@@ -73,7 +73,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {displayName.charAt(0)}
             </span>
             <div>
-              <p className="text-[11px] font-semibold text-slate-500">پنل کاربری حسن ملک</p>
+              <p className="text-[11px] font-semibold text-slate-500">پنل کاربری ایران ملک</p>
               <h1 className="mt-0.5 text-lg font-black text-ink sm:text-xl">{displayName} عزیز، خوش آمدید</h1>
             </div>
           </div>

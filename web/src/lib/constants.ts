@@ -1,6 +1,6 @@
 import type { DealType, ListingStatus, PropertyType } from "./types";
 
-export const SITE_NAME = "حسن ملک";
+export const SITE_NAME = "ایران ملک";
 export const SITE_DESCRIPTION =
   "پلتفرم خرید، فروش، رهن و اجاره مسکن در سراسر ایران؛ آگهی‌های تأییدشده، مشاوران معتبر و قیمت شفاف.";
 

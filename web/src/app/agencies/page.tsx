@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "آژانس‌های املاک دارای پروانه در سراسر ایران",
   description:
-    "فهرست مشاوران املاک و آژانس‌های دارای پروانه کسب در شهرهای ایران؛ مشاهده پروفایل، آگهی‌های فعال و اطلاعات تماس آژانس‌های تأییدشده حسن ملک.",
+    "فهرست مشاوران املاک و آژانس‌های دارای پروانه کسب در شهرهای ایران؛ مشاهده پروفایل، آگهی‌های فعال و اطلاعات تماس آژانس‌های تأییدشده ایران ملک.",
 };
 
 export default async function AgenciesPage() {
@@ -26,7 +26,7 @@ export default async function AgenciesPage() {
         breadcrumb={[{ label: "آژانس‌های املاک" }]}
         eyebrow="مشاوران معتبر"
         title="آژانس‌های املاک دارای پروانه در سراسر ایران"
-        description="در حسن ملک فقط آژانس‌هایی نمایش داده می‌شوند که پروانه کسب آن‌ها توسط تیم بررسی تأیید شده است. پروفایل هر آژانس را ببینید و آگهی‌های فعال آن را مرور کنید."
+        description="در ایران ملک فقط آژانس‌هایی نمایش داده می‌شوند که پروانه کسب آن‌ها توسط تیم بررسی تأیید شده است. پروفایل هر آژانس را ببینید و آگهی‌های فعال آن را مرور کنید."
       >
         <div className="flex flex-wrap gap-3">
           <div className="flex items-center gap-3 rounded-2xl border border-white/80 bg-white/90 px-4 py-3 shadow-sm backdrop-blur">

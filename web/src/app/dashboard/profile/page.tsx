@@ -85,7 +85,7 @@ export default function DashboardProfilePage() {
               {(user.full_name || "ک").trim().charAt(0)}
             </span>
             <div>
-              <p className="text-base font-black text-ink">{user.full_name?.trim() || "کاربر حسن ملک"}</p>
+              <p className="text-base font-black text-ink">{user.full_name?.trim() || "کاربر ایران ملک"}</p>
               <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                 <span dir="ltr">{toPersianDigits(user.phone)}</span>
                 {user.is_phone_verified && (

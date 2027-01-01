@@ -61,7 +61,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </span>
             <h1 className="mt-5 text-xl font-black text-ink">دسترسی محدود</h1>
             <p className="mt-3 text-sm leading-8 text-slate-600">
-              این بخش مخصوص مدیران حسن ملک است و حساب کاربری شما دسترسی مدیریتی ندارد. اگر فکر می‌کنید اشتباهی رخ
+              این بخش مخصوص مدیران ایران ملک است و حساب کاربری شما دسترسی مدیریتی ندارد. اگر فکر می‌کنید اشتباهی رخ
               داده، با پشتیبانی تماس بگیرید.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2.5">
@@ -87,7 +87,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <ShieldCheck className="h-6 w-6" />
             </span>
             <div>
-              <p className="text-[11px] font-semibold text-white/50">حسن ملک</p>
+              <p className="text-[11px] font-semibold text-white/50">ایران ملک</p>
               <h1 className="mt-0.5 text-lg font-black sm:text-xl">پنل مدیریت و بررسی محتوا</h1>
             </div>
           </div>

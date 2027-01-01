@@ -17,7 +17,7 @@ from django.conf import settings
 from listings.assistant_core import AMENITY_LABELS, FEATURE_LABELS, RESIDENTIAL_TYPES, normalize_text
 from locations.models import City, District, Neighborhood
 
-SYSTEM_PROMPT = """تو دستیار جستجوی ملک فارسی‌زبان «حسن ملک» هستی.
+SYSTEM_PROMPT = """تو دستیار جستجوی ملک فارسی‌زبان «ایران ملک» هستی.
 درخواست آزاد کاربر را به فیلترهای ساخت‌یافته تبدیل کن و فقط یک JSON معتبر برگردان.
 کلیدهای مجاز:
 deal_type: یکی از sale | rent | full_mortgage | null

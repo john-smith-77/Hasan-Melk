@@ -58,15 +58,15 @@ export async function generateMetadata({
     return { title: "شعبه یافت نشد", robots: { index: false, follow: false } };
   }
   return {
-    title: `${branch.name} | شعبه رسمی حسن ملک در ${branch.city_name}`,
+    title: `${branch.name} | شعبه رسمی ایران ملک در ${branch.city_name}`,
     description:
       branch.bio ||
       `معرفی ${branch.name}؛ نشانی، ساعات کاری، خدمات و آگهی‌های مستقیم خرید، فروش، رهن و اجاره ملک.`,
     alternates: { canonical: `/branches/${branch.slug}` },
     openGraph: {
       type: "website",
-      title: `${branch.name} | حسن ملک`,
-      description: branch.bio || `شعبه رسمی حسن ملک در ${branch.city_name}`,
+      title: `${branch.name} | ایران ملک`,
+      description: branch.bio || `شعبه رسمی ایران ملک در ${branch.city_name}`,
       url: `/branches/${branch.slug}`,
     },
   };
@@ -112,7 +112,7 @@ export default async function BranchDetailPage({
     url: `${siteOrigin()}/branches/${branch.slug}`,
     parentOrganization: {
       "@type": "Organization",
-      name: "حسن ملک",
+      name: "ایران ملک",
       url: siteOrigin(),
     },
   };
@@ -147,7 +147,7 @@ export default async function BranchDetailPage({
                   <h1 className="text-2xl font-black tracking-tight sm:text-3xl">{branch.name}</h1>
                   <span className="inline-flex items-center gap-1 rounded-full bg-brand/20 px-3 py-1 text-xs font-bold text-rose-200 ring-1 ring-rose-300/30">
                     <BadgeCheck className="h-4 w-4" />
-                    شعبه رسمی حسن ملک
+                    شعبه رسمی ایران ملک
                   </span>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/70">
@@ -203,7 +203,7 @@ export default async function BranchDetailPage({
               <div>
                 <h2 className="text-xl font-black text-ink">آگهی‌های مستقیم این شعبه</h2>
                 <p className="mt-1.5 text-sm text-slate-500">
-                  {formatNumber(data.count)} آگهی تأییدشده و فعال از شعبه رسمی حسن ملک
+                  {formatNumber(data.count)} آگهی تأییدشده و فعال از شعبه رسمی ایران ملک
                 </p>
               </div>
               <Link href="/branches" className="text-sm font-bold text-brand hover:underline">
@@ -250,7 +250,7 @@ export default async function BranchDetailPage({
             <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_14px_36px_-30px_rgba(16,28,44,0.4)]">
               <h3 className="text-sm font-black text-ink">درباره این شعبه</h3>
               <p className="mt-3 text-sm leading-8 text-slate-600">
-                {branch.bio || "شعبه رسمی حسن ملک برای خرید، فروش، رهن و اجاره ملک در سراسر ایران."}
+                {branch.bio || "شعبه رسمی ایران ملک برای خرید، فروش، رهن و اجاره ملک در سراسر ایران."}
               </p>
               <dl className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-sm">
                 <div className="flex items-start justify-between gap-3">
@@ -335,18 +335,18 @@ export default async function BranchDetailPage({
             <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50 p-5">
               <p className="flex items-center gap-2 text-sm font-black text-emerald-900">
                 <BadgeCheck className="h-4 w-4" />
-                معامله مستقیم با حسن ملک
+                معامله مستقیم با ایران ملک
               </p>
               <p className="mt-2.5 text-xs leading-7 text-emerald-900/75">
-                آگهی‌های این شعبه متعلق به خود حسن ملک است و خرید، فروش، رهن و اجاره آن‌ها مستقیماً از طریق دفتر
+                آگهی‌های این شعبه متعلق به خود ایران ملک است و خرید، فروش، رهن و اجاره آن‌ها مستقیماً از طریق دفتر
                 مرکزی و شعب رسمی انجام می‌شود. برای هماهنگی بازدید یا مشاوره با شماره شعبه تماس بگیرید.
               </p>
             </div>
 
             <div className="rounded-2xl border border-slate-200/80 bg-cream p-5 text-sm">
-              <p className="font-black text-ink">آژانس‌های همکار حسن ملک</p>
+              <p className="font-black text-ink">آژانس‌های همکار ایران ملک</p>
               <p className="mt-2 text-xs leading-7 text-slate-600">
-                در کنار شعب رسمی، آژانس‌های املاک دارای پروانه تأییدشده نیز آگهی‌های خود را در حسن ملک منتشر می‌کنند.
+                در کنار شعب رسمی، آژانس‌های املاک دارای پروانه تأییدشده نیز آگهی‌های خود را در ایران ملک منتشر می‌کنند.
               </p>
               <Link href="/agencies" className="btn-dark mt-4 w-full">
                 مشاهده آژانس‌های همکار

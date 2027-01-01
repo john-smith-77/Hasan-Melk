@@ -38,7 +38,7 @@ class AgencyViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class BranchViewSet(viewsets.ReadOnlyModelViewSet):
-    """Public official branches owned and operated by Hasan Malek."""
+    """Public official branches owned and operated by Iran Malek."""
 
     serializer_class = BranchPublicSerializer
     permission_classes = [AllowAny]

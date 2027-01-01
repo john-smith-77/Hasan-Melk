@@ -45,7 +45,7 @@ export function AssistantClient({
   const minLimit = meta?.limits.default_limit || DEFAULT_LIMIT;
   const maxLimit = meta?.limits.max_limit || MAX_LIMIT;
   const aiEnabled = Boolean(meta?.ai_enabled);
-  const engineLabel = aiEnabled ? "هوش مصنوعی + تحلیل قواعد فارسی" : "تحلیل‌گر زبانی حسن ملک";
+  const engineLabel = aiEnabled ? "هوش مصنوعی + تحلیل قواعد فارسی" : "تحلیل‌گر زبانی ایران ملک";
 
   const runSearch = useCallback(
     async (rawQuery: string, nextLimit = minLimit, syncUrl = true) => {
@@ -235,7 +235,7 @@ export function AssistantClient({
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-600">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                {data.engine === "local+ai" ? "هوش مصنوعی + قواعد محلی" : "موتور تحلیل فارسی حسن ملک"}
+                {data.engine === "local+ai" ? "هوش مصنوعی + قواعد محلی" : "موتور تحلیل فارسی ایران ملک"}
               </span>
             </div>
 

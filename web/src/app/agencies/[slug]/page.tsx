@@ -49,7 +49,7 @@ export async function generateMetadata({
   }
   return {
     title: `${agency.name} | آژانس املاک در ${agency.city_name}`,
-    description: agency.bio || `پروفایل ${agency.name} در حسن ملک؛ مشاهده آگهی‌های فعال و اطلاعات تماس آژانس دارای پروانه.`,
+    description: agency.bio || `پروفایل ${agency.name} در ایران ملک؛ مشاهده آگهی‌های فعال و اطلاعات تماس آژانس دارای پروانه.`,
     alternates: { canonical: `/agencies/${agency.slug}` },
   };
 }
@@ -153,7 +153,7 @@ export default async function AgencyDetailPage({
               <div>
                 <h2 className="text-xl font-black text-ink">آگهی‌های فعال آژانس</h2>
                 <p className="mt-1.5 text-sm text-slate-500">
-                  {formatNumber(data.count)} آگهی تأییدشده و فعال در حسن ملک
+                  {formatNumber(data.count)} آگهی تأییدشده و فعال در ایران ملک
                 </p>
               </div>
             </div>
@@ -229,14 +229,14 @@ export default async function AgencyDetailPage({
               </p>
               <p className="mt-2.5 text-xs leading-7 text-emerald-900/75">
                 آژانس‌های دارای پروانه، مجوز رسمی فعالیت مشاور املاک دارند و پروانه کسب آن‌ها توسط تیم بررسی
-                حسن ملک کنترل شده است. آگهی‌های این آژانس‌ها با نشان اعتبار منتشر می‌شوند.
+                ایران ملک کنترل شده است. آگهی‌های این آژانس‌ها با نشان اعتبار منتشر می‌شوند.
               </p>
             </div>
 
             <div className="rounded-2xl border border-slate-200/80 bg-cream p-5 text-sm">
               <p className="font-black text-ink">آژانس املاک دارید؟</p>
               <p className="mt-2 text-xs leading-7 text-slate-600">
-                پروانه کسب خود را ثبت کنید تا پس از تأیید، پروفایل اختصاصی آژانس شما در حسن ملک نمایش داده شود.
+                پروانه کسب خود را ثبت کنید تا پس از تأیید، پروفایل اختصاصی آژانس شما در ایران ملک نمایش داده شود.
               </p>
               <Link href="/dashboard/agency" className="btn-dark mt-4 w-full">
                 ثبت و تأیید آژانس

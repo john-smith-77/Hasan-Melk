@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { AssistantFloatingButton } from "@/components/assistant-floating-button";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -10,12 +11,12 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "حسن ملک | خرید، فروش، رهن و اجاره ملک در سراسر ایران",
-    template: "%s | حسن ملک",
+    default: "ایران ملک | خرید، فروش، رهن و اجاره ملک در سراسر ایران",
+    template: "%s | ایران ملک",
   },
   description:
-    "حسن ملک؛ پلتفرم خرید، فروش، رهن و اجاره مسکن در سراسر ایران. آگهی‌های تأییدشده، مشاوران املاک دارای پروانه و قیمت‌های شفاف.",
-  applicationName: "حسن ملک",
+    "ایران ملک؛ پلتفرم خرید، فروش، رهن و اجاره مسکن در سراسر ایران. آگهی‌های تأییدشده، مشاوران املاک دارای پروانه و قیمت‌های شفاف.",
+  applicationName: "ایران ملک",
   keywords: [
     "خرید خانه در ایران",
     "اجاره آپارتمان",
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "حسن ملک",
+    title: "ایران ملک",
     statusBarStyle: "default",
   },
   icons: {
@@ -40,14 +41,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "fa_IR",
-    siteName: "حسن ملک",
-    title: "حسن ملک | خرید، فروش، رهن و اجاره ملک در سراسر ایران",
+    siteName: "ایران ملک",
+    title: "ایران ملک | خرید، فروش، رهن و اجاره ملک در سراسر ایران",
     description:
       "آگهی‌های مسکن تأییدشده در شهرهای ایران؛ خرید، فروش، رهن و اجاره با مشاوران معتبر و قیمت‌های شفاف.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "حسن ملک | پلتفرم املاک سراسر ایران",
+    title: "ایران ملک | پلتفرم املاک سراسر ایران",
     description: "خرید، فروش، رهن و اجاره ملک در سراسر ایران با آگهی‌های تأییدشده.",
   },
   formatDetection: { telephone: false },
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <SiteFooter />
+          <AssistantFloatingButton />
         </Providers>
       </body>
     </html>

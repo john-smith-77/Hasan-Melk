@@ -1,6 +1,6 @@
-# حسن ملک — وب (Next.js)
+# ایران ملک — وب (Next.js)
 
-رابط کاربری فارسی/RTL پلتفرم «حسن ملک» با Next.js 16 (App Router)، React 19 و Tailwind CSS 4.
+رابط کاربری فارسی/RTL پلتفرم «ایران ملک» با Next.js 16 (App Router)، React 19 و Tailwind CSS 4.
 
 ## اجرا
 

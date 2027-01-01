@@ -44,7 +44,7 @@ router.register("saved-searches", SavedSearchViewSet, basename="saved-search")
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def health(request):
-    return Response({"status": "ok", "service": "hasan-malek-api", "version": "1.0.0"})
+    return Response({"status": "ok", "service": "iran-malek-api", "version": "1.0.0"})
 
 
 api_v1 = [
