@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Building2,
   Flag,
+  Headset,
   LayoutDashboard,
   ListChecks,
   ShieldAlert,
@@ -22,6 +23,7 @@ const ADMIN_NAV = [
   { href: "/admin/listings", label: "بررسی آگهی‌ها", icon: ListChecks, exact: false },
   { href: "/admin/agencies", label: "تأیید آژانس‌ها", icon: Building2, exact: false },
   { href: "/admin/reports", label: "گزارش‌های تخلف", icon: Flag, exact: false },
+  { href: "/admin/consultations", label: "درخواست‌های مشاوره", icon: Headset, exact: false },
 ];
 
 function isActive(pathname: string, href: string, exact: boolean): boolean {

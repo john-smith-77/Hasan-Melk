@@ -210,6 +210,44 @@ export const DEFAULT_MAP_CENTER: [number, number] = [32.4279, 53.688];
 export const LISTING_MAX_IMAGES = 15;
 export const MAX_IMAGE_MB = 8;
 
+export const CONSULTATION_TOPIC_LABEL: Record<string, string> = {
+  buy: "خرید ملک",
+  sell: "فروش ملک",
+  rent: "رهن و اجاره",
+  investment: "سرمایه‌گذاری ملک",
+  legal: "حقوقی و اسناد",
+  valuation: "ارزیابی قیمت ملک",
+};
+
+export const CONSULTATION_CHANNEL_LABEL: Record<string, string> = {
+  phone: "تماس تلفنی",
+  in_person: "حضوری در شعبه",
+  online: "آنلاین / ویدئویی",
+};
+
+export const CONSULTATION_TIME_LABEL: Record<string, string> = {
+  any: "فرقی ندارد",
+  morning: "صبح (۹ تا ۱۲)",
+  afternoon: "بعدازظهر (۱۲ تا ۱۶)",
+  evening: "عصر (۱۶ تا ۱۹)",
+};
+
+export const CONSULTATION_STATUS_LABEL: Record<string, string> = {
+  new: "جدید",
+  contacted: "تماس گرفته شد",
+  scheduled: "زمان‌بندی شد",
+  completed: "انجام شد",
+  cancelled: "لغو شد",
+};
+
+export const CONSULTATION_STATUS_BADGE: Record<string, string> = {
+  new: "bg-amber-100 text-amber-800",
+  contacted: "bg-sky-100 text-sky-800",
+  scheduled: "bg-violet-100 text-violet-800",
+  completed: "bg-emerald-100 text-emerald-800",
+  cancelled: "bg-slate-100 text-slate-600",
+};
+
 export const DEAL_PRICE_PARAMS: Record<DealType, { minKey: string; maxKey: string; label: string }> = {
   sale: { minKey: "min_sale_price", maxKey: "max_sale_price", label: "قیمت فروش" },
   rent: { minKey: "min_monthly_rent", maxKey: "max_monthly_rent", label: "اجاره ماهانه" },

@@ -474,3 +474,50 @@ export interface ReportAdmin {
 export interface ApiFieldErrors {
   [key: string]: string | string[];
 }
+
+export type ConsultationTopic = "buy" | "sell" | "rent" | "investment" | "legal" | "valuation";
+export type ConsultationChannel = "phone" | "in_person" | "online";
+export type ConsultationPreferredTime = "any" | "morning" | "afternoon" | "evening";
+export type ConsultationStatus = "new" | "contacted" | "scheduled" | "completed" | "cancelled";
+
+export interface ConsultationOption<T extends string = string> {
+  value: T;
+  label: string;
+}
+
+export interface ConsultationMeta {
+  topics: ConsultationOption<ConsultationTopic>[];
+  channels: ConsultationOption<ConsultationChannel>[];
+  preferred_times: ConsultationOption<ConsultationPreferredTime>[];
+  statuses: ConsultationOption<ConsultationStatus>[];
+  response_time: string;
+  support_hours: string;
+  support_phone: string;
+}
+
+export interface ConsultationRequest {
+  id: number;
+  tracking_code: string;
+  full_name: string;
+  phone: string;
+  topic: ConsultationTopic;
+  topic_label: string;
+  city: number | null;
+  city_name: string;
+  preferred_channel: ConsultationChannel;
+  preferred_channel_label: string;
+  preferred_time: ConsultationPreferredTime;
+  preferred_time_label: string;
+  preferred_date: string | null;
+  budget: string;
+  message: string;
+  status: ConsultationStatus;
+  status_label: string;
+  admin_note: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ConsultationListResponse extends Paginated<ConsultationRequest> {
+  counts: Record<ConsultationStatus, number>;
+}

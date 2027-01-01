@@ -8,8 +8,10 @@ import {
   EyeOff,
   Flag,
   HandCoins,
+  Headset,
   Home as HomeIcon,
   KeyRound,
+  MessageSquareText,
   MapPin,
   PlusCircle,
   ShieldCheck,
@@ -424,6 +426,82 @@ export default async function HomePage() {
               <Link href="/search" className="btn-secondary !px-5 !py-3">
                 جستجوی ملک
               </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --------------------------------------------------------- Consultation */}
+      <section className="container-page pb-10 lg:pb-14">
+        <div className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-l from-cream via-white to-brand-soft/60 p-6 shadow-[0_18px_50px_-34px_rgba(16,28,44,0.55)] sm:p-8 lg:p-10">
+          <div className="pointer-events-none absolute -left-16 -bottom-20 h-56 w-56 rounded-full bg-amber-200/35 blur-3xl" />
+          <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7">
+              <span className="eyebrow">
+                <Headset className="h-3.5 w-3.5" />
+                مشاوره تخصصی ایران ملک
+              </span>
+              <h2 className="mt-4 text-2xl font-black leading-[1.5] tracking-tight text-ink sm:text-3xl">
+                قبل از تصمیم بزرگ، با کارشناس ملک مشورت کنید
+              </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-8 text-slate-600">
+                خرید، فروش، رهن و اجاره، سرمایه‌گذاری، بررسی سند و ارزیابی قیمت؛ درخواست مشاوره‌تان را ثبت کنید تا
+                کارشناس مرتبط در کمتر از ۲۴ ساعت کاری با شما تماس بگیرد و مسیر را شفاف پیش ببرد.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {[
+                  { icon: <KeyRound className="h-3.5 w-3.5" />, label: "خرید و فروش" },
+                  { icon: <HomeIcon className="h-3.5 w-3.5" />, label: "رهن و اجاره" },
+                  { icon: <TrendingUp className="h-3.5 w-3.5" />, label: "سرمایه‌گذاری" },
+                  { icon: <ShieldCheck className="h-3.5 w-3.5" />, label: "حقوقی و اسناد" },
+                ].map((item) => (
+                  <span
+                    key={item.label}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/85 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm"
+                  >
+                    <span className="text-brand">{item.icon}</span>
+                    {item.label}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/consultation" className="btn-primary">
+                  <MessageSquareText className="h-4 w-4" />
+                  ثبت درخواست مشاوره
+                  <ArrowLeft className="h-4 w-4" />
+                </Link>
+                <Link href="/consultation#consultation-form" className="btn-secondary">
+                  <Headset className="h-4 w-4" />
+                  مشاوره تلفنی، حضوری یا آنلاین
+                </Link>
+              </div>
+            </div>
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-white/80 bg-white/90 p-5 shadow-[0_16px_40px_-30px_rgba(16,28,44,0.45)] backdrop-blur">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+                    <Headset className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-black text-ink">مشاور اختصاصی برای موضوع شما</p>
+                    <p className="mt-0.5 text-[11px] text-slate-500">پاسخ‌گویی کمتر از ۲۴ ساعت کاری</p>
+                  </div>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-2.5">
+                  <div className="rounded-xl bg-slate-50 px-3.5 py-3">
+                    <p className="text-[11px] text-slate-500">روش‌های مشاوره</p>
+                    <p className="mt-1 text-xs font-bold text-ink">تلفنی، حضوری، آنلاین</p>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 px-3.5 py-3">
+                    <p className="text-[11px] text-slate-500">پوشش</p>
+                    <p className="mt-1 text-xs font-bold text-ink">سراسر ایران</p>
+                  </div>
+                </div>
+                <p className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3.5 py-2.5 text-[11px] leading-6 text-emerald-800">
+                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  شماره تماس شما محرمانه می‌ماند و فقط برای هماهنگی مشاوره استفاده می‌شود.
+                </p>
+              </div>
             </div>
           </div>
         </div>

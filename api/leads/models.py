@@ -1,3 +1,5 @@
+import secrets
+
 from django.conf import settings
 from django.db import models
 
@@ -36,3 +38,99 @@ class Lead(models.Model):
 
     def __str__(self):
         return f"{self.full_name} - {self.listing.title}"
+
+
+class ConsultationRequest(models.Model):
+    class Topic(models.TextChoices):
+        BUY = "buy", "خرید ملک"
+        SELL = "sell", "فروش ملک"
+        RENT = "rent", "رهن و اجاره"
+        INVESTMENT = "investment", "سرمایه‌گذاری ملک"
+        LEGAL = "legal", "حقوقی و اسناد"
+        VALUATION = "valuation", "ارزیابی قیمت ملک"
+
+    class Channel(models.TextChoices):
+        PHONE = "phone", "تماس تلفنی"
+        IN_PERSON = "in_person", "حضوری در شعبه"
+        ONLINE = "online", "آنلاین / ویدئویی"
+
+    class PreferredTime(models.TextChoices):
+        ANY = "any", "فرقی ندارد"
+        MORNING = "morning", "صبح (۹ تا ۱۲)"
+        AFTERNOON = "afternoon", "بعدازظهر (۱۲ تا ۱۶)"
+        EVENING = "evening", "عصر (۱۶ تا ۱۹)"
+
+    class Status(models.TextChoices):
+        NEW = "new", "جدید"
+        CONTACTED = "contacted", "تماس گرفته شد"
+        SCHEDULED = "scheduled", "زمان‌بندی شد"
+        COMPLETED = "completed", "انجام شد"
+        CANCELLED = "cancelled", "لغو شد"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="consultation_requests",
+        verbose_name="کاربر",
+    )
+    full_name = models.CharField("نام و نام خانوادگی", max_length=120)
+    phone = models.CharField("شماره تماس", max_length=11)
+    topic = models.CharField("موضوع مشاوره", max_length=20, choices=Topic.choices, db_index=True)
+    city = models.ForeignKey(
+        "locations.City",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="consultation_requests",
+        verbose_name="شهر",
+    )
+    preferred_channel = models.CharField(
+        "روش مشاوره",
+        max_length=12,
+        choices=Channel.choices,
+        default=Channel.PHONE,
+    )
+    preferred_time = models.CharField(
+        "بازه زمانی مناسب",
+        max_length=12,
+        choices=PreferredTime.choices,
+        default=PreferredTime.ANY,
+    )
+    preferred_date = models.DateField("تاریخ پیشنهادی", null=True, blank=True)
+    budget = models.CharField("بودجه یا بازه قیمتی", max_length=120, blank=True)
+    message = models.TextField("توضیحات درخواست", blank=True)
+    status = models.CharField(
+        "وضعیت",
+        max_length=12,
+        choices=Status.choices,
+        default=Status.NEW,
+        db_index=True,
+    )
+    admin_note = models.TextField("یادداشت کارشناس", blank=True)
+    tracking_code = models.CharField("کد پیگیری", max_length=16, unique=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "درخواست مشاوره"
+        verbose_name_plural = "درخواست‌های مشاوره"
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["status", "created_at"]),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self.tracking_code:
+            for _ in range(10):
+                code = f"IRM-{secrets.token_hex(3).upper()}"
+                if not ConsultationRequest.objects.filter(tracking_code=code).exists():
+                    self.tracking_code = code
+                    break
+            else:
+                self.tracking_code = f"IRM-{secrets.token_hex(5).upper()}"
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.full_name} - {self.get_topic_display()} ({self.tracking_code})"

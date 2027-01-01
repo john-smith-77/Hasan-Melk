@@ -50,6 +50,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/consultation" className="transition hover:text-brand">
+                مشاوره تخصصی ملک
+              </Link>
+            </li>
+            <li>
               <Link href="/branches" className="transition hover:text-brand">
                 شعب حضوری ایران ملک
               </Link>

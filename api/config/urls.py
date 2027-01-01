@@ -10,7 +10,13 @@ from rest_framework.routers import DefaultRouter
 
 from accounts.views import CSRFView, LogoutView, MeView, OTPRequestView, OTPVerifyView
 from agencies.views import AgencyViewSet, BranchViewSet, MyAgencyView
-from leads.views import LeadDetailView, LeadListCreateView
+from leads.views import (
+    ConsultationDetailView,
+    ConsultationListCreateView,
+    ConsultationMetaView,
+    LeadDetailView,
+    LeadListCreateView,
+)
 from listings.moderation_views import (
     ModerationAgencyApproveView,
     ModerationAgencyListView,
@@ -66,6 +72,10 @@ api_v1 = [
     # Leads
     path("leads/", LeadListCreateView.as_view(), name="leads"),
     path("leads/<int:pk>/", LeadDetailView.as_view(), name="lead-detail"),
+    # Property consultations
+    path("consultations/meta/", ConsultationMetaView.as_view(), name="consultations-meta"),
+    path("consultations/", ConsultationListCreateView.as_view(), name="consultations"),
+    path("consultations/<int:pk>/", ConsultationDetailView.as_view(), name="consultation-detail"),
     # Moderation
     path("moderation/summary/", ModerationSummaryView.as_view(), name="moderation-summary"),
     path("moderation/listings/", ModerationListingListView.as_view(), name="moderation-listings"),
