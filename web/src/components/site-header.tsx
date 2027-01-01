@@ -22,8 +22,9 @@ import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string; exact: boolean };
 
+const SEARCH_NAV_ITEM: NavItem = { href: "/search", label: "جستجوی ملک", exact: false };
+
 const PRIMARY_NAV_ITEMS: NavItem[] = [
-  { href: "/search", label: "جستجوی ملک", exact: false },
   { href: "/investment", label: "سرمایه‌گذاری", exact: false },
   { href: "/statistics", label: "آمار بازار", exact: false },
   { href: "/blog", label: "بلاگ", exact: false },
@@ -36,7 +37,7 @@ const MORE_NAV_ITEMS: NavItem[] = [
   { href: "/about", label: "درباره ما", exact: false },
 ];
 
-const MOBILE_NAV_ITEMS: NavItem[] = [...PRIMARY_NAV_ITEMS, ...MORE_NAV_ITEMS];
+const MOBILE_NAV_ITEMS: NavItem[] = [SEARCH_NAV_ITEM, ...PRIMARY_NAV_ITEMS, ...MORE_NAV_ITEMS];
 
 function isActive(pathname: string, href: string, exact: boolean) {
   if (exact) return pathname === href;
@@ -105,6 +106,7 @@ export function SiteHeader() {
   const displayName = user?.full_name?.trim() || (user ? "کاربر ایران ملک" : "");
   const avatarLetter = displayName ? displayName.charAt(0) : "ت";
   const moreActive = MORE_NAV_ITEMS.some((item) => isActive(pathname, item.href, item.exact));
+  const searchActive = isActive(pathname, SEARCH_NAV_ITEM.href, SEARCH_NAV_ITEM.exact);
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/92 backdrop-blur-md">
@@ -208,6 +210,20 @@ export function SiteHeader() {
             aria-label="جستجوی ملک"
           >
             <Search className="h-[18px] w-[18px]" />
+          </Link>
+
+          <Link
+            href={SEARCH_NAV_ITEM.href}
+            aria-current={searchActive ? "page" : undefined}
+            className={cn(
+              "hidden items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-sm font-bold transition lg:inline-flex",
+              searchActive
+                ? "border-brand bg-brand text-white shadow-[0_10px_24px_-14px_rgba(225,29,72,0.8)]"
+                : "border-brand/25 bg-brand-soft text-brand hover:border-brand/45 hover:bg-brand/10",
+            )}
+          >
+            <Search className="h-4 w-4" />
+            جستجوی ملک
           </Link>
 
           <Link
